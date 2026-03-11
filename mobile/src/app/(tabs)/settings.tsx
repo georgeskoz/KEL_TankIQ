@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -18,7 +18,7 @@ import {
   Info,
   ChevronRight,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { isFirebaseConfigured, subscribeSensors } from '@/lib/firebase';
 
 function SettingRow({
   icon,
@@ -58,8 +58,17 @@ export default function SettingsScreen() {
   const [soundAlertsEnabled, setSoundAlertsEnabled] = useState(false);
   const [updateInterval, setUpdateInterval] = useState<'5s' | '10s' | '30s' | '1m'>('10s');
   const [units, setUnits] = useState<'%' | 'Liters' | 'Gallons'>('Liters');
+  const [firebaseConnected, setFirebaseConnected] = useState(false);
+  const configured = isFirebaseConfigured();
 
-  const firebaseConnected = false;
+  useEffect(() => {
+    if (!configured) return;
+    const unsub = subscribeSensors(
+      () => {},
+      (connected) => setFirebaseConnected(connected)
+    );
+    return unsub;
+  }, [configured]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -84,14 +93,14 @@ export default function SettingsScreen() {
                 <Wifi size={18} color={firebaseConnected ? '#10B981' : '#6B7280'} />
                 <View>
                   <Text style={styles.firebaseTitle}>Firebase Realtime DB</Text>
-                  <Text style={[styles.firebaseSubtitle, { color: firebaseConnected ? '#10B981' : '#F59E0B' }]}>
-                    {firebaseConnected ? 'Connected — Live data' : 'Not configured — Mock data'}
+                  <Text style={[styles.firebaseSubtitle, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#6B7280' }]}>
+                    {firebaseConnected ? 'Connected — Live data' : configured ? 'Connecting...' : 'Add ENV vars to connect'}
                   </Text>
                 </View>
               </View>
-              <View style={[styles.statusPill, { backgroundColor: firebaseConnected ? '#10B98122' : '#F59E0B22', borderColor: firebaseConnected ? '#10B98144' : '#F59E0B44' }]}>
-                <Text style={[styles.statusPillText, { color: firebaseConnected ? '#10B981' : '#F59E0B' }]}>
-                  {firebaseConnected ? 'LIVE' : 'MOCK'}
+              <View style={[styles.statusPill, { backgroundColor: firebaseConnected ? '#10B98122' : configured ? '#F59E0B22' : '#6B728022', borderColor: firebaseConnected ? '#10B98144' : configured ? '#F59E0B44' : '#6B728044' }]}>
+                <Text style={[styles.statusPillText, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#6B7280' }]}>
+                  {firebaseConnected ? 'LIVE' : configured ? 'WAIT' : 'DEMO'}
                 </Text>
               </View>
             </View>

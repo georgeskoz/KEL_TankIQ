@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import {
   CheckCircle,
 } from 'lucide-react-native';
 import { MOCK_ALERTS, TankAlert } from '@/lib/tankData';
+import { isFirebaseConfigured, subscribeAlerts } from '@/lib/firebase';
 
 function alertIcon(type: TankAlert['type']) {
   switch (type) {
@@ -97,8 +98,18 @@ function AlertRow({ alert }: { alert: TankAlert }) {
 }
 
 export default function AlertsScreen() {
-  const active = MOCK_ALERTS.filter((a) => a.type !== 'restored');
-  const resolved = MOCK_ALERTS.filter((a) => a.type === 'restored');
+  const [alerts, setAlerts] = useState<TankAlert[]>(MOCK_ALERTS);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+    const unsub = subscribeAlerts((liveAlerts) => {
+      if (liveAlerts.length >= 0) setAlerts(liveAlerts);
+    });
+    return unsub;
+  }, []);
+
+  const active = alerts.filter((a) => a.type !== 'restored');
+  const resolved = alerts.filter((a) => a.type === 'restored');
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>

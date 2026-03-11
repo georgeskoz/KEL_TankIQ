@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import {
   MOCK_TANKS,
   MOCK_ALERTS,
   Tank,
+  TankAlert,
   getTankStatus,
   getTankTypeColor,
   getStatusColor,
@@ -24,6 +25,7 @@ import {
   formatRelativeTime,
 } from '@/lib/tankData';
 import { TankFill } from '@/components/TankFill';
+import { isFirebaseConfigured, subscribeSensors, subscribeAlerts } from '@/lib/firebase';
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
@@ -155,11 +157,33 @@ function TankCard({ tank }: { tank: Tank }) {
 }
 
 export default function DashboardScreen() {
-  const [firebaseConnected] = useState(false);
+  const [firebaseConnected, setFirebaseConnected] = useState(false);
+  const [tanks, setTanks] = useState<Tank[]>(MOCK_TANKS);
+  const [alerts, setAlerts] = useState<TankAlert[]>(MOCK_ALERTS);
   const router = useRouter();
 
-  const onlineCount = MOCK_TANKS.filter((t) => t.online).length;
-  const alertCount = MOCK_ALERTS.filter(
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+
+    const unsubSensors = subscribeSensors(
+      (liveTanks) => {
+        if (liveTanks.length > 0) setTanks(liveTanks);
+      },
+      (connected) => setFirebaseConnected(connected)
+    );
+
+    const unsubAlerts = subscribeAlerts((liveAlerts) => {
+      setAlerts(liveAlerts);
+    });
+
+    return () => {
+      unsubSensors();
+      unsubAlerts();
+    };
+  }, []);
+
+  const onlineCount = tanks.filter((t) => t.online).length;
+  const alertCount = alerts.filter(
     (a) => a.type === 'critical' || a.type === 'low' || a.type === 'offline'
   ).length;
 
@@ -185,7 +209,7 @@ export default function DashboardScreen() {
               ]}
             />
             <Text style={styles.connectionText}>
-              {firebaseConnected ? 'Live' : 'Mock'}
+              {firebaseConnected ? 'Live' : isFirebaseConfigured() ? 'Connecting' : 'Demo'}
             </Text>
           </View>
         </View>
@@ -197,12 +221,12 @@ export default function DashboardScreen() {
           style={{ flexGrow: 0 }}
           contentContainerStyle={styles.statsRow}
         >
-          <StatCard label="Total Tanks" value={MOCK_TANKS.length} color="#E6EDF3" />
+          <StatCard label="Total Tanks" value={tanks.length} color="#E6EDF3" />
           <StatCard label="Online" value={onlineCount} color="#10B981" />
           <StatCard label="Active Alerts" value={alertCount} color="#EF4444" />
           <StatCard
             label="Avg Level"
-            value={`${Math.round(MOCK_TANKS.filter((t) => t.online).reduce((s, t) => s + t.level, 0) / onlineCount)}%`}
+            value={onlineCount > 0 ? `${Math.round(tanks.filter((t) => t.online).reduce((s, t) => s + t.level, 0) / onlineCount)}%` : '--'}
             color="#F59E0B"
           />
         </ScrollView>
@@ -210,7 +234,7 @@ export default function DashboardScreen() {
         {/* Section header */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>TANKS</Text>
-          <Text style={styles.sectionCount}>{MOCK_TANKS.length} units</Text>
+          <Text style={styles.sectionCount}>{tanks.length} units</Text>
         </View>
 
         {/* Tank list */}
@@ -219,7 +243,7 @@ export default function DashboardScreen() {
           contentContainerStyle={styles.tankListContent}
           showsVerticalScrollIndicator={false}
         >
-          {MOCK_TANKS.map((tank) => (
+          {tanks.map((tank) => (
             <TankCard key={tank.id} tank={tank} />
           ))}
           <View style={{ height: 100 }} />
