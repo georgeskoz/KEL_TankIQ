@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -27,8 +28,11 @@ import Animated, {
   interpolateColor,
   useDerivedValue,
 } from 'react-native-reanimated';
+import { ref, onValue, off } from 'firebase/database';
+import { getFirebaseDB, isFirebaseConfigured } from '@/lib/firebase';
 import {
   MOCK_TANKS,
+  Tank,
   getTankStatus,
   getTankTypeColor,
   getStatusColor,
@@ -243,7 +247,80 @@ export default function TankDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
-  const tank = MOCK_TANKS.find((t) => t.id === id) ?? MOCK_TANKS[0];
+  const [tank, setTank] = useState<Tank | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+
+    if (!isFirebaseConfigured()) {
+      setTank(MOCK_TANKS.find((t) => t.id === id) ?? MOCK_TANKS[0]);
+      return;
+    }
+
+    const db = getFirebaseDB();
+    if (!db) {
+      setTank(MOCK_TANKS.find((t) => t.id === id) ?? MOCK_TANKS[0]);
+      return;
+    }
+
+    const sensorRef = ref(db, 'sensors/' + id);
+    onValue(
+      sensorRef,
+      (snap) => {
+        const raw = snap.val();
+        if (raw) {
+          const ts = raw.timestamp ? new Date(raw.timestamp) : new Date();
+          const level = typeof raw.level === 'number' ? Math.round(raw.level) : 0;
+          setTank({
+            id,
+            name: raw.name || id,
+            type: raw.type || 'Other',
+            level,
+            capacity: raw.capacity || 1000,
+            sensorId: id,
+            lowAlert: raw.lowAlert ?? 20,
+            highAlert: raw.highAlert ?? 90,
+            lastUpdated: ts,
+            signalStrength: typeof raw.signal === 'number' ? raw.signal : 0,
+            online: raw.status !== 'offline' && (Date.now() - ts.getTime()) < 60000,
+          });
+        } else {
+          // id not found in Firebase, fall back to mock
+          setTank(MOCK_TANKS.find((t) => t.id === id) ?? MOCK_TANKS[0]);
+        }
+      },
+      (err) => {
+        console.warn('[TankDetail] Firebase error:', err);
+        setTank(MOCK_TANKS.find((t) => t.id === id) ?? MOCK_TANKS[0]);
+      }
+    );
+
+    return () => {
+      off(sensorRef);
+    };
+  }, [id]);
+
+  if (!tank) {
+    return (
+      <SafeAreaView style={detailStyles.safeArea} edges={['top']}>
+        <View style={detailStyles.header}>
+          <Pressable
+            testID="back-button"
+            onPress={() => router.back()}
+            style={({ pressed }) => [detailStyles.backBtn, pressed && { opacity: 0.6 }]}
+          >
+            <ArrowLeft size={22} color="#F59E0B" />
+          </Pressable>
+          <View style={{ flex: 1 }} />
+          <View style={detailStyles.editBtn} />
+        </View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} testID="loading-indicator">
+          <ActivityIndicator size="large" color="#F59E0B" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const status = getTankStatus(tank);
   const statusColor = getStatusColor(status);
   const typeColor = getTankTypeColor(tank.type);
@@ -275,6 +352,7 @@ export default function TankDetailScreen() {
         </View>
         <Pressable
           testID="edit-button"
+          onPress={() => router.push({ pathname: '/edit-tank', params: { id: tank.id } })}
           style={({ pressed }) => [detailStyles.editBtn, pressed && { opacity: 0.6 }]}
         >
           <Edit3 size={18} color="#8B949E" />

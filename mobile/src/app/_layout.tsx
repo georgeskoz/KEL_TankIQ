@@ -122,6 +122,10 @@ function RootLayoutNav() {
           options={{ headerShown: false }}
         />
         <Stack.Screen
+          name="edit-tank"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
           name="edit-profile"
           options={{ headerShown: false }}
         />
