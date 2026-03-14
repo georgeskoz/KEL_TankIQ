@@ -9,6 +9,15 @@ import {
   updateProfile,
   Auth,
 } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// initializeAuth and getReactNativePersistence are available at runtime in the
+// RN bundle of firebase/auth but not in its TS types — require them dynamically.
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { initializeAuth, getReactNativePersistence } = require('firebase/auth') as {
+  initializeAuth: (app: import('firebase/app').FirebaseApp, opts: { persistence: unknown }) => Auth;
+  getReactNativePersistence: (storage: unknown) => unknown;
+};
 import {
   getFirestore as initFirestore,
   doc,
@@ -84,7 +93,14 @@ export function getFirebaseAuth(): Auth | null {
   try {
     const firebaseApp = getFirebaseApp();
     if (!firebaseApp) return null;
-    auth = getAuth(firebaseApp);
+    try {
+      auth = initializeAuth(firebaseApp, {
+        persistence: getReactNativePersistence(AsyncStorage),
+      });
+    } catch {
+      // Auth already initialized (e.g. hot reload) — reuse existing instance
+      auth = getAuth(firebaseApp);
+    }
     return auth;
   } catch (e) {
     console.warn('[Firebase] Auth init failed:', e);

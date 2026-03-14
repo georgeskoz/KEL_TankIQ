@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowLeft, Save, Droplets, AlertTriangle } from 'lucide-react-native';
+import { ArrowLeft, Save, Droplets, AlertTriangle, Lock, Trash2 } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ref, get, update } from 'firebase/database';
+import { ref, get, update, remove } from 'firebase/database';
 import { getFirebaseDB } from '@/lib/firebase';
 
 type TankType = 'Water' | 'Diesel' | 'Oil' | 'Gasoline' | 'Other';
@@ -62,6 +62,48 @@ function InfoModal({
   );
 }
 
+function DeleteConfirmModal({
+  visible,
+  onCancel,
+  onConfirm,
+}: {
+  visible: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable style={styles.modalOverlay} onPress={onCancel}>
+        <View style={styles.modalCard}>
+          <View style={[styles.modalIconWrap, { backgroundColor: '#EF444422' }]}>
+            <Trash2 size={24} color="#EF4444" />
+          </View>
+          <Text style={styles.modalTitle}>Delete Tank?</Text>
+          <Text style={styles.modalMessage}>
+            This will permanently remove the tank from Firebase. This cannot be undone.
+          </Text>
+          <View style={styles.deleteModalBtnRow}>
+            <Pressable
+              style={[styles.deleteModalBtn, styles.deleteModalCancelBtn]}
+              onPress={onCancel}
+              testID="delete-cancel-button"
+            >
+              <Text style={styles.deleteModalCancelText}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.deleteModalBtn, styles.deleteModalConfirmBtn]}
+              onPress={onConfirm}
+              testID="delete-confirm-button"
+            >
+              <Text style={styles.deleteModalConfirmText}>Delete</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
 export default function EditTankScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -80,6 +122,7 @@ export default function EditTankScreen() {
     message: '',
     isError: false,
   });
+  const [deleteModal, setDeleteModal] = useState(false);
 
   function showModal(title: string, message: string, isError: boolean) {
     setModal({ visible: true, title, message, isError });
@@ -163,6 +206,20 @@ export default function EditTankScreen() {
     }
   }
 
+  async function handleDelete() {
+    const db = getFirebaseDB();
+    if (!db) {
+      showModal('Not Connected', 'Firebase is not configured.', true);
+      return;
+    }
+    try {
+      await remove(ref(db, 'sensors/' + id));
+      router.back();
+    } catch (e: any) {
+      showModal('Delete Failed', e?.message ?? 'Failed to delete tank. Please try again.', true);
+    }
+  }
+
   if (loading) {
     return (
       <View style={styles.root}>
@@ -218,6 +275,17 @@ export default function EditTankScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Sensor ID (read-only) */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>SENSOR ID</Text>
+            <View style={[styles.inputWrap, { backgroundColor: '#0D1117', borderColor: '#21262D' }]}>
+              <Lock size={16} color="#4B5563" style={{ marginRight: 8 }} />
+              <Text style={[styles.input, { color: '#4B5563' }]} numberOfLines={1}>
+                {id ?? '—'}
+              </Text>
+            </View>
+          </View>
+
           {/* Tank Name */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>TANK NAME</Text>
@@ -361,6 +429,16 @@ export default function EditTankScreen() {
             </LinearGradient>
           </Pressable>
 
+          {/* Delete Button */}
+          <Pressable
+            testID="delete-tank-button"
+            onPress={() => setDeleteModal(true)}
+            style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.75 }]}
+          >
+            <Trash2 size={18} color="#EF4444" strokeWidth={2} />
+            <Text style={styles.deleteBtnText}>Delete Tank</Text>
+          </Pressable>
+
           <View style={{ height: 40 }} />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -371,6 +449,14 @@ export default function EditTankScreen() {
         message={modal.message}
         isError={modal.isError}
         onClose={handleModalClose}
+      />
+      <DeleteConfirmModal
+        visible={deleteModal}
+        onCancel={() => setDeleteModal(false)}
+        onConfirm={() => {
+          setDeleteModal(false);
+          handleDelete();
+        }}
       />
     </View>
   );
@@ -610,5 +696,54 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     color: '#fff',
+  },
+  deleteModalBtnRow: {
+    flexDirection: 'row',
+    gap: 10,
+    width: '100%',
+    marginTop: 4,
+  },
+  deleteModalBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteModalCancelBtn: {
+    backgroundColor: '#21262D',
+    borderWidth: 1,
+    borderColor: '#30363D',
+  },
+  deleteModalCancelText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#8B949E',
+  },
+  deleteModalConfirmBtn: {
+    backgroundColor: '#EF4444',
+  },
+  deleteModalConfirmText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#fff',
+  },
+  deleteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+    height: 50,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#EF4444',
+    backgroundColor: '#EF444410',
+  },
+  deleteBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#EF4444',
+    letterSpacing: 0.2,
   },
 });
