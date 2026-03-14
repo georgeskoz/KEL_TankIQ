@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { Plus, Wifi, WifiOff, Trash2, Eye, MoreVertical } from 'lucide-react-native';
+import { Plus, Wifi, WifiOff, Trash2, Eye, MoreVertical, Edit3 } from 'lucide-react-native';
 import {
   MOCK_TANKS,
   MOCK_ALERTS,
@@ -81,12 +81,14 @@ function TankActionModal({
   visible,
   onClose,
   onViewDetails,
+  onEdit,
   onDelete,
 }: {
   tank: Tank | null;
   visible: boolean;
   onClose: () => void;
   onViewDetails: () => void;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   if (!tank) return null;
@@ -106,6 +108,15 @@ function TankActionModal({
               <Eye size={18} color="#F59E0B" />
             </View>
             <Text style={styles.actionSheetBtnText}>View Details</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.actionSheetBtn, pressed && { opacity: 0.7 }]}
+            onPress={onEdit}
+          >
+            <View style={[styles.actionSheetBtnIcon, { backgroundColor: '#3B82F618' }]}>
+              <Edit3 size={18} color="#3B82F6" />
+            </View>
+            <Text style={[styles.actionSheetBtnText, { color: '#3B82F6' }]}>Edit Tank</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.actionSheetBtn, pressed && { opacity: 0.7 }]}
@@ -275,15 +286,20 @@ export default function DashboardScreen() {
   const firstName = user?.displayName?.split(' ')[0] ?? null;
 
   const [firebaseConnected, setFirebaseConnected] = useState(false);
-  const [tanks, setTanks] = useState<Tank[]>(MOCK_TANKS);
-  const [alerts, setAlerts] = useState<TankAlert[]>(MOCK_ALERTS);
+  const [firebaseLoaded, setFirebaseLoaded] = useState(false);
+  const [tanks, setTanks] = useState<Tank[]>([]);
+  const [alerts, setAlerts] = useState<TankAlert[]>([]);
   const [actionTank, setActionTank] = useState<Tank | null>(null);
   const [actionModalVisible, setActionModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    if (!isFirebaseConfigured()) return;
+    if (!isFirebaseConfigured()) {
+      setTanks(MOCK_TANKS);
+      setAlerts(MOCK_ALERTS);
+      return;
+    }
 
     let unsubSensors: (() => void) | undefined;
     let unsubAlerts: (() => void) | undefined;
@@ -293,7 +309,8 @@ export default function DashboardScreen() {
         user.uid,
         isAdmin,
         (liveTanks) => {
-          if (liveTanks.length > 0) setTanks(liveTanks);
+          setTanks(liveTanks);
+          setFirebaseLoaded(true);
         },
         (connected) => setFirebaseConnected(connected)
       );
@@ -305,7 +322,8 @@ export default function DashboardScreen() {
     } else {
       unsubSensors = subscribeSensors(
         (liveTanks) => {
-          if (liveTanks.length > 0) setTanks(liveTanks);
+          setTanks(liveTanks);
+          setFirebaseLoaded(true);
         },
         (connected) => setFirebaseConnected(connected)
       );
@@ -332,6 +350,13 @@ export default function DashboardScreen() {
     setActionModalVisible(false);
     if (actionTank) {
       router.push({ pathname: '/tank-detail', params: { id: actionTank.id } });
+    }
+  }
+
+  function handleEditPress() {
+    setActionModalVisible(false);
+    if (actionTank) {
+      router.push({ pathname: '/edit-tank', params: { id: actionTank.id } });
     }
   }
 
@@ -449,6 +474,7 @@ export default function DashboardScreen() {
         visible={actionModalVisible}
         onClose={() => setActionModalVisible(false)}
         onViewDetails={handleViewDetails}
+        onEdit={handleEditPress}
         onDelete={handleDeletePress}
       />
 
