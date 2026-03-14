@@ -17,8 +17,12 @@ import {
   Gauge,
   Info,
   ChevronRight,
+  LogOut,
+  Shield,
 } from 'lucide-react-native';
-import { isFirebaseConfigured, subscribeSensors } from '@/lib/firebase';
+import { useRouter } from 'expo-router';
+import { isFirebaseConfigured, subscribeSensors, signOut } from '@/lib/firebase';
+import { useAuthStore } from '@/lib/state/authStore';
 
 function SettingRow({
   icon,
@@ -53,7 +57,27 @@ function SectionHeader({ title }: { title: string }) {
   return <Text style={styles.sectionHeader}>{title}</Text>;
 }
 
+function UserAvatar({ name, size = 52 }: { name: string; size?: number }) {
+  const initials = name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+  const palette = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444'];
+  const color = palette[name.charCodeAt(0) % palette.length];
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}28`, borderColor: `${color}55` }]}>
+      <Text style={[styles.avatarText, { fontSize: size * 0.36, color }]}>{initials}</Text>
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
+  const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [soundAlertsEnabled, setSoundAlertsEnabled] = useState(false);
   const [updateInterval, setUpdateInterval] = useState<'5s' | '10s' | '30s' | '1m'>('10s');
@@ -70,6 +94,15 @@ export default function SettingsScreen() {
     return unsub;
   }, [configured]);
 
+  async function handleLogout() {
+    await signOut();
+    logout();
+    router.replace('/login' as any);
+  }
+
+  const displayName = user?.displayName ?? 'Guest';
+  const email = user?.email ?? '';
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.container}>
@@ -85,6 +118,46 @@ export default function SettingsScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {/* Profile section */}
+          {user ? (
+            <>
+              <SectionHeader title="PROFILE" />
+              <View style={styles.card}>
+                <View style={styles.profileRow}>
+                  <UserAvatar name={displayName} size={52} />
+                  <View style={styles.profileInfo}>
+                    <Text style={styles.profileName}>{displayName}</Text>
+                    <Text style={styles.profileEmail} numberOfLines={1}>{email}</Text>
+                    <View style={[
+                      styles.roleBadge,
+                      user.role === 'admin'
+                        ? { backgroundColor: '#DC262622', borderColor: '#DC262644' }
+                        : { backgroundColor: '#10B98122', borderColor: '#10B98144' },
+                    ]}>
+                      <Text style={[
+                        styles.roleBadgeText,
+                        { color: user.role === 'admin' ? '#DC2626' : '#10B981' },
+                      ]}>
+                        {user.role === 'admin' ? 'ADMIN' : 'USER'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {user.role === 'admin' ? (
+                  <>
+                    <View style={styles.divider} />
+                    <SettingRow
+                      icon={<Shield size={16} color="#DC2626" />}
+                      label="Admin Panel"
+                      onPress={() => router.push('/admin' as any)}
+                    />
+                  </>
+                ) : null}
+              </View>
+            </>
+          ) : null}
+
           {/* Firebase status */}
           <SectionHeader title="CONNECTION" />
           <View style={styles.card}>
@@ -207,6 +280,23 @@ export default function SettingsScreen() {
             </View>
           </View>
 
+          {/* Danger zone */}
+          {user ? (
+            <>
+              <SectionHeader title="ACCOUNT" />
+              <View style={styles.card}>
+                <Pressable
+                  testID="logout-button"
+                  onPress={handleLogout}
+                  style={({ pressed }) => [styles.logoutRow, pressed && { opacity: 0.7 }]}
+                >
+                  <LogOut size={16} color="#EF4444" />
+                  <Text style={styles.logoutText}>Sign Out</Text>
+                </Pressable>
+              </View>
+            </>
+          ) : null}
+
           <View style={{ height: 40 }} />
         </ScrollView>
       </View>
@@ -259,6 +349,47 @@ const styles = StyleSheet.create({
     borderColor: '#21262D',
     marginBottom: 16,
     overflow: 'hidden',
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 14,
+  },
+  avatar: {
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontFamily: 'IBMPlexMono_700Bold',
+  },
+  profileInfo: {
+    flex: 1,
+    gap: 3,
+  },
+  profileName: {
+    fontSize: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E6EDF3',
+  },
+  profileEmail: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    color: '#6B7280',
+  },
+  roleBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
+    marginTop: 2,
+  },
+  roleBadgeText: {
+    fontSize: 9,
+    fontFamily: 'IBMPlexMono_700Bold',
+    letterSpacing: 0.8,
   },
   firebaseStatus: {
     flexDirection: 'row',
@@ -375,5 +506,16 @@ const styles = StyleSheet.create({
     fontFamily: 'IBMPlexMono_400Regular',
     color: '#4B5563',
     marginTop: 8,
+  },
+  logoutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+  },
+  logoutText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#EF4444',
   },
 });

@@ -1,0 +1,25 @@
+import { Stack } from 'expo-router';
+
+export default function AdminLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        contentStyle: { backgroundColor: '#0D1117' },
+        headerStyle: { backgroundColor: '#161B22' },
+        headerTintColor: '#F59E0B',
+        headerTitleStyle: { color: '#E6EDF3' },
+      }}
+    >
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="users"
+        options={{
+          title: 'Manage Users',
+          headerStyle: { backgroundColor: '#161B22' },
+          headerTintColor: '#F59E0B',
+          headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
+        }}
+      />
+    </Stack>
+  );
+}

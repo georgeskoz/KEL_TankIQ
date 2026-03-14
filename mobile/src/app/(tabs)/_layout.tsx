@@ -1,8 +1,13 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
-import { Database, Bell, Settings } from 'lucide-react-native';
+import { Tabs, useRouter } from 'expo-router';
+import { Pressable, Text, StyleSheet } from 'react-native';
+import { Database, Bell, Settings, Shield } from 'lucide-react-native';
+import { useAuthStore } from '@/lib/state/authStore';
 
 export default function TabLayout() {
+  const router = useRouter();
+  const role = useAuthStore((s) => s.user?.role);
+
   return (
     <Tabs
       screenOptions={{
@@ -27,6 +32,21 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Database size={size} color={color} />
           ),
+          headerShown: role === 'admin',
+          headerStyle: { backgroundColor: '#161B22' },
+          headerTintColor: '#F59E0B',
+          headerTitle: 'All Tanks',
+          headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
+          headerRight: () =>
+            role === 'admin' ? (
+              <Pressable
+                onPress={() => router.push('/admin' as any)}
+                style={({ pressed }) => [styles.adminBtn, pressed && { opacity: 0.7 }]}
+              >
+                <Shield size={14} color="#DC2626" />
+                <Text style={styles.adminBtnText}>Admin</Text>
+              </Pressable>
+            ) : null,
         }}
       />
       <Tabs.Screen
@@ -54,3 +74,24 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  adminBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#DC262618',
+    borderWidth: 1,
+    borderColor: '#DC262633',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginRight: 16,
+  },
+  adminBtnText: {
+    fontSize: 12,
+    fontFamily: 'IBMPlexMono_700Bold',
+    color: '#DC2626',
+    letterSpacing: 0.5,
+  },
+});

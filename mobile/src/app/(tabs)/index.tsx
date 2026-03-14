@@ -25,7 +25,14 @@ import {
   formatRelativeTime,
 } from '@/lib/tankData';
 import { TankFill } from '@/components/TankFill';
-import { isFirebaseConfigured, subscribeSensors, subscribeAlerts } from '@/lib/firebase';
+import {
+  isFirebaseConfigured,
+  subscribeUserTanks,
+  subscribeUserAlerts,
+  subscribeSensors,
+  subscribeAlerts,
+} from '@/lib/firebase';
+import { useAuthStore } from '@/lib/state/authStore';
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
@@ -157,6 +164,10 @@ function TankCard({ tank }: { tank: Tank }) {
 }
 
 export default function DashboardScreen() {
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === 'admin';
+  const firstName = user?.displayName?.split(' ')[0] ?? null;
+
   const [firebaseConnected, setFirebaseConnected] = useState(false);
   const [tanks, setTanks] = useState<Tank[]>(MOCK_TANKS);
   const [alerts, setAlerts] = useState<TankAlert[]>(MOCK_ALERTS);
@@ -165,22 +176,40 @@ export default function DashboardScreen() {
   useEffect(() => {
     if (!isFirebaseConfigured()) return;
 
-    const unsubSensors = subscribeSensors(
-      (liveTanks) => {
-        if (liveTanks.length > 0) setTanks(liveTanks);
-      },
-      (connected) => setFirebaseConnected(connected)
-    );
+    let unsubSensors: (() => void) | undefined;
+    let unsubAlerts: (() => void) | undefined;
 
-    const unsubAlerts = subscribeAlerts((liveAlerts) => {
-      setAlerts(liveAlerts);
-    });
+    if (user) {
+      // Use user-scoped subscriptions when logged in
+      unsubSensors = subscribeUserTanks(
+        user.uid,
+        isAdmin,
+        (liveTanks) => {
+          if (liveTanks.length > 0) setTanks(liveTanks);
+        },
+        (connected) => setFirebaseConnected(connected)
+      );
+      unsubAlerts = subscribeUserAlerts(
+        user.uid,
+        isAdmin,
+        (liveAlerts) => setAlerts(liveAlerts)
+      );
+    } else {
+      // Fallback: show all sensors unauthenticated
+      unsubSensors = subscribeSensors(
+        (liveTanks) => {
+          if (liveTanks.length > 0) setTanks(liveTanks);
+        },
+        (connected) => setFirebaseConnected(connected)
+      );
+      unsubAlerts = subscribeAlerts((liveAlerts) => setAlerts(liveAlerts));
+    }
 
     return () => {
-      unsubSensors();
-      unsubAlerts();
+      unsubSensors?.();
+      unsubAlerts?.();
     };
-  }, []);
+  }, [user?.uid, isAdmin]);
 
   const onlineCount = tanks.filter((t) => t.online).length;
   const alertCount = alerts.filter(
@@ -199,7 +228,13 @@ export default function DashboardScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.headerTitle}>KEL TankIQ</Text>
-            <Text style={styles.headerSubtitle}>Industrial Monitor</Text>
+            {firstName ? (
+              <Text style={styles.headerSubtitle}>
+                {isAdmin ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
+              </Text>
+            ) : (
+              <Text style={styles.headerSubtitle}>Industrial Monitor</Text>
+            )}
           </View>
           <View style={styles.headerRight}>
             <View
@@ -233,7 +268,9 @@ export default function DashboardScreen() {
 
         {/* Section header */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>TANKS</Text>
+          <Text style={styles.sectionTitle}>
+            {isAdmin ? 'ALL TANKS' : 'MY TANKS'}
+          </Text>
           <Text style={styles.sectionCount}>{tanks.length} units</Text>
         </View>
 
@@ -296,8 +333,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'Inter_400Regular',
     color: '#8B949E',
-    letterSpacing: 2,
-    textTransform: 'uppercase',
+    letterSpacing: 0.5,
     marginTop: 2,
   },
   headerRight: {

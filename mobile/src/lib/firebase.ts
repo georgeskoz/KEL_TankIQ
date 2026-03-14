@@ -1,6 +1,27 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import { getDatabase, ref, onValue, off, Database } from 'firebase/database';
-import { Tank, TankAlert, TankType, TankStatus } from './tankData';
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  updateProfile,
+  Auth,
+} from 'firebase/auth';
+import {
+  getFirestore as initFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  collection,
+  getDocs,
+  deleteDoc,
+  Firestore,
+} from 'firebase/firestore';
+import { Tank, TankAlert, TankType } from './tankData';
+import { UserProfile } from './state/authStore';
 
 // Firebase config from EXPO_PUBLIC_* env vars
 const firebaseConfig = {
@@ -24,23 +45,402 @@ export function isFirebaseConfigured(): boolean {
 
 let app: FirebaseApp | null = null;
 let db: Database | null = null;
+let auth: Auth | null = null;
+let firestore: Firestore | null = null;
 
-export function getFirebaseDB(): Database | null {
+function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
-  if (db) return db;
+  if (app) return app;
   try {
     if (getApps().length === 0) {
       app = initializeApp(firebaseConfig as any);
     } else {
       app = getApps()[0];
     }
-    db = getDatabase(app);
-    return db;
+    return app;
   } catch (e) {
     console.warn('[Firebase] Init failed:', e);
     return null;
   }
 }
+
+export function getFirebaseDB(): Database | null {
+  if (!isFirebaseConfigured()) return null;
+  if (db) return db;
+  try {
+    const firebaseApp = getFirebaseApp();
+    if (!firebaseApp) return null;
+    db = getDatabase(firebaseApp);
+    return db;
+  } catch (e) {
+    console.warn('[Firebase] DB init failed:', e);
+    return null;
+  }
+}
+
+export function getFirebaseAuth(): Auth | null {
+  if (!isFirebaseConfigured()) return null;
+  if (auth) return auth;
+  try {
+    const firebaseApp = getFirebaseApp();
+    if (!firebaseApp) return null;
+    auth = getAuth(firebaseApp);
+    return auth;
+  } catch (e) {
+    console.warn('[Firebase] Auth init failed:', e);
+    return null;
+  }
+}
+
+export function getFirestoreDB(): Firestore | null {
+  if (!isFirebaseConfigured()) return null;
+  if (firestore) return firestore;
+  try {
+    const firebaseApp = getFirebaseApp();
+    if (!firebaseApp) return null;
+    firestore = initFirestore(firebaseApp);
+    return firestore;
+  } catch (e) {
+    console.warn('[Firebase] Firestore init failed:', e);
+    return null;
+  }
+}
+
+// ─── Auth functions ──────────────────────────────────────────────────────────
+
+export async function signIn(
+  email: string,
+  password: string
+): Promise<UserProfile> {
+  const firebaseAuth = getFirebaseAuth();
+  if (!firebaseAuth) throw new Error('Firebase not configured');
+
+  const cred = await signInWithEmailAndPassword(firebaseAuth, email, password);
+  const profile = await getUserProfile(cred.user.uid);
+
+  if (!profile) {
+    // Create a default profile if none exists
+    const defaultProfile: UserProfile = {
+      uid: cred.user.uid,
+      email: cred.user.email ?? email,
+      displayName: cred.user.displayName ?? email.split('@')[0],
+      role: 'user',
+    };
+    await saveUserProfile(defaultProfile);
+    return defaultProfile;
+  }
+
+  return profile;
+}
+
+export async function signOut(): Promise<void> {
+  const firebaseAuth = getFirebaseAuth();
+  if (!firebaseAuth) return;
+  await firebaseSignOut(firebaseAuth);
+}
+
+export async function signUp(
+  email: string,
+  password: string,
+  displayName: string,
+  company?: string,
+  phone?: string
+): Promise<UserProfile> {
+  const firebaseAuth = getFirebaseAuth();
+  if (!firebaseAuth) throw new Error('Firebase not configured');
+
+  const cred = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+
+  await updateProfile(cred.user, { displayName });
+
+  const profile: UserProfile = {
+    uid: cred.user.uid,
+    email,
+    displayName,
+    role: 'user',
+    ...(company ? { company } : {}),
+    ...(phone ? { phone } : {}),
+    createdAt: Date.now(),
+  };
+
+  await saveUserProfile(profile);
+  return profile;
+}
+
+export function subscribeToAuthState(
+  callback: (user: UserProfile | null) => void
+): () => void {
+  const firebaseAuth = getFirebaseAuth();
+  if (!firebaseAuth) {
+    callback(null);
+    return () => {};
+  }
+
+  const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
+    if (!firebaseUser) {
+      callback(null);
+      return;
+    }
+
+    try {
+      const profile = await getUserProfile(firebaseUser.uid);
+      if (profile) {
+        callback(profile);
+      } else {
+        // Build minimal profile from auth user
+        const defaultProfile: UserProfile = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email ?? '',
+          displayName: firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? '',
+          role: 'user',
+        };
+        callback(defaultProfile);
+      }
+    } catch (e) {
+      console.warn('[Firebase] Auth state fetch profile failed:', e);
+      callback(null);
+    }
+  });
+
+  return unsubscribe;
+}
+
+export async function getUserProfile(uid: string): Promise<UserProfile | null> {
+  try {
+    const fs = getFirestoreDB();
+    if (!fs) return null;
+    const docRef = doc(fs, 'users', uid);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+      uid,
+      email: data.email ?? '',
+      displayName: data.displayName ?? '',
+      role: data.role ?? 'user',
+      photoURL: data.photoURL,
+      company: data.company,
+      phone: data.phone,
+      createdAt: data.createdAt,
+      subscription: data.subscription,
+    };
+  } catch (e) {
+    console.warn('[Firebase] getUserProfile failed:', e);
+    return null;
+  }
+}
+
+async function saveUserProfile(profile: UserProfile): Promise<void> {
+  try {
+    const fs = getFirestoreDB();
+    if (!fs) return;
+    const docRef = doc(fs, 'users', profile.uid);
+    await setDoc(docRef, {
+      ...profile,
+      createdAt: profile.createdAt ?? Date.now(),
+    });
+  } catch (e) {
+    console.warn('[Firebase] saveUserProfile failed:', e);
+  }
+}
+
+export async function updateUserProfile(
+  uid: string,
+  data: Partial<UserProfile>
+): Promise<void> {
+  try {
+    const fs = getFirestoreDB();
+    if (!fs) return;
+    const docRef = doc(fs, 'users', uid);
+    await updateDoc(docRef, data as any);
+  } catch (e) {
+    console.warn('[Firebase] updateUserProfile failed:', e);
+    throw e;
+  }
+}
+
+// ─── Admin functions ──────────────────────────────────────────────────────────
+
+export async function getAllUsers(): Promise<UserProfile[]> {
+  try {
+    const fs = getFirestoreDB();
+    if (!fs) return [];
+    const colRef = collection(fs, 'users');
+    const snap = await getDocs(colRef);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        uid: d.id,
+        email: data.email ?? '',
+        displayName: data.displayName ?? '',
+        role: data.role ?? 'user',
+        photoURL: data.photoURL,
+        company: data.company,
+        phone: data.phone,
+        createdAt: data.createdAt,
+        subscription: data.subscription,
+      } as UserProfile;
+    });
+  } catch (e) {
+    console.warn('[Firebase] getAllUsers failed:', e);
+    return [];
+  }
+}
+
+export async function getAllTanks(): Promise<Tank[]> {
+  const database = getFirebaseDB();
+  if (!database) return [];
+
+  return new Promise((resolve) => {
+    const sensorsRef = ref(database, 'sensors');
+    onValue(
+      sensorsRef,
+      (snap) => {
+        const val = snap.val();
+        if (!val) {
+          resolve([]);
+          return;
+        }
+        const tanks = Object.entries(val).map(([id, raw]) => parseSensor(id, raw));
+        resolve(tanks);
+      },
+      { onlyOnce: true }
+    );
+  });
+}
+
+export async function updateUserRole(
+  uid: string,
+  role: 'user' | 'admin'
+): Promise<void> {
+  const fs = getFirestoreDB();
+  if (!fs) throw new Error('Firebase not configured');
+  const docRef = doc(fs, 'users', uid);
+  await updateDoc(docRef, { role });
+}
+
+export async function deleteUser(uid: string): Promise<void> {
+  const fs = getFirestoreDB();
+  if (!fs) throw new Error('Firebase not configured');
+  const docRef = doc(fs, 'users', uid);
+  await deleteDoc(docRef);
+}
+
+export async function createUser(
+  email: string,
+  password: string,
+  displayName: string,
+  role: 'user' | 'admin'
+): Promise<UserProfile> {
+  const firebaseAuth = getFirebaseAuth();
+  if (!firebaseAuth) throw new Error('Firebase not configured');
+
+  const cred = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+  await updateProfile(cred.user, { displayName });
+
+  const profile: UserProfile = {
+    uid: cred.user.uid,
+    email,
+    displayName,
+    role,
+    createdAt: Date.now(),
+  };
+
+  await saveUserProfile(profile);
+  return profile;
+}
+
+// ─── User-scoped subscriptions ───────────────────────────────────────────────
+
+export function subscribeUserTanks(
+  userId: string,
+  isAdmin: boolean,
+  onData: (tanks: Tank[]) => void,
+  onConnected: (connected: boolean) => void
+): () => void {
+  const database = getFirebaseDB();
+  if (!database) {
+    onConnected(false);
+    return () => {};
+  }
+
+  const sensorsRef = ref(database, 'sensors');
+  const connectedRef = ref(database, '.info/connected');
+
+  const connectedUnsub = onValue(connectedRef, (snap) => {
+    onConnected(snap.val() === true);
+  });
+
+  const dataUnsub = onValue(
+    sensorsRef,
+    (snap) => {
+      const val = snap.val();
+      if (!val) {
+        onData([]);
+        return;
+      }
+      const all = Object.entries(val).map(([id, raw]) => parseSensor(id, raw));
+      if (isAdmin) {
+        onData(all);
+      } else {
+        // Filter by userId, but include sensors without userId for backwards compat
+        const filtered = all.filter(
+          (t: any) => !t.userId || t.userId === userId
+        );
+        onData(filtered);
+      }
+    },
+    (err) => {
+      console.warn('[Firebase] Sensors error:', err);
+      onConnected(false);
+    }
+  );
+
+  return () => {
+    off(sensorsRef);
+    off(connectedRef);
+  };
+}
+
+export function subscribeUserAlerts(
+  userId: string,
+  isAdmin: boolean,
+  onData: (alerts: TankAlert[]) => void
+): () => void {
+  const database = getFirebaseDB();
+  if (!database) return () => {};
+
+  const alertsRef = ref(database, 'alerts');
+
+  const unsub = onValue(alertsRef, (snap) => {
+    const val = snap.val();
+    if (!val) {
+      onData([]);
+      return;
+    }
+    const all = Object.entries(val)
+      .map(([id, raw]) => parseAlert(id, raw))
+      .filter((a) => !['restored'].includes(a.type))
+      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+      .slice(0, 20);
+
+    if (isAdmin) {
+      onData(all);
+    } else {
+      // Filter by userId if present, include all if no userId (backwards compat)
+      const filtered = all.filter(
+        (a: any) => !a.userId || a.userId === userId
+      );
+      onData(filtered);
+    }
+  });
+
+  return () => {
+    off(alertsRef);
+  };
+}
+
+// ─── Original subscriptions (kept for backwards compat) ──────────────────────
 
 // Convert raw Firebase sensor data to Tank type
 function parseSensor(id: string, raw: any): Tank {
@@ -68,7 +468,7 @@ function parseSensor(id: string, raw: any): Tank {
 // Convert raw Firebase alert data to TankAlert type
 function parseAlert(id: string, raw: any): TankAlert {
   const severity = raw.severity as 'critical' | 'low' | 'high' | 'offline';
-  let type: TankAlert['type'] = severity || 'low';
+  const type: TankAlert['type'] = severity || 'low';
 
   return {
     id,

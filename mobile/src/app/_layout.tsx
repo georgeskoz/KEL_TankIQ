@@ -1,5 +1,5 @@
 import { DarkTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -18,7 +18,9 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
+import { subscribeToAuthState, isFirebaseConfigured } from '@/lib/firebase';
+import { useAuthStore } from '@/lib/state/authStore';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -40,6 +42,56 @@ const DARK_THEME = {
   },
 };
 
+function AuthGate({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const segments = useSegments();
+  const user = useAuthStore((s) => s.user);
+  const loading = useAuthStore((s) => s.loading);
+  const setUser = useAuthStore((s) => s.setUser);
+  const setLoading = useAuthStore((s) => s.setLoading);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured()) {
+      // No Firebase — skip auth guard, show app directly
+      setLoading(false);
+      return;
+    }
+
+    const unsub = subscribeToAuthState((profile) => {
+      setUser(profile);
+    });
+
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+
+    const inAuthGroup = segments[0] === '(tabs)' || segments[0] === 'admin';
+    const inLoginGroup = segments[0] === 'login' || segments[0] === 'signup';
+
+    if (!user && inAuthGroup) {
+      router.replace('/login' as any);
+    } else if (user && inLoginGroup) {
+      if (user.role === 'admin') {
+        router.replace('/admin' as any);
+      } else {
+        router.replace('/(tabs)');
+      }
+    }
+  }, [user, loading, segments]);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0D1117', alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color="#F59E0B" size="large" />
+      </View>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 function RootLayoutNav() {
   return (
     <ThemeProvider value={DARK_THEME}>
@@ -52,6 +104,9 @@ function RootLayoutNav() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="signup" options={{ headerShown: false }} />
+        <Stack.Screen name="admin" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
         <Stack.Screen
           name="tank-detail"
@@ -93,7 +148,9 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#0D1117' }}>
         <KeyboardProvider>
           <StatusBar style="light" />
-          <RootLayoutNav />
+          <AuthGate>
+            <RootLayoutNav />
+          </AuthGate>
         </KeyboardProvider>
       </GestureHandlerRootView>
     </QueryClientProvider>
