@@ -117,6 +117,14 @@ function RootLayoutNav() {
             headerTitleStyle: { color: '#E6EDF3' },
           }}
         />
+        <Stack.Screen
+          name="add-tank"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="edit-profile"
+          options={{ headerShown: false }}
+        />
       </Stack>
     </ThemeProvider>
   );

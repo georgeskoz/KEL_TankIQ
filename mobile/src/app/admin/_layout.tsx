@@ -20,6 +20,10 @@ export default function AdminLayout() {
           headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
         }}
       />
+      <Stack.Screen
+        name="install-device"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 }

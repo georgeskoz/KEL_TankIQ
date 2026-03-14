@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Search, Plus, ChevronDown, ChevronUp, Trash2, Shield, UserCheck } from 'lucide-react-native';
+import { Search, Plus, ChevronDown, ChevronUp, Trash2, Shield, UserCheck, Smartphone } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { getAllUsers, updateUserRole, deleteUser, createUser, isFirebaseConfigured } from '@/lib/firebase';
 import type { UserProfile } from '@/lib/state/authStore';
 
@@ -173,11 +174,13 @@ function UserItem({
   onPromote,
   onDemote,
   onDelete,
+  onAddDevice,
 }: {
   user: UserProfile;
   onPromote: (uid: string) => void;
   onDemote: (uid: string) => void;
   onDelete: (uid: string) => void;
+  onAddDevice: (uid: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const initials = (user.displayName || user.email).split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
@@ -210,6 +213,13 @@ function UserItem({
 
       {expanded ? (
         <View style={styles.expandedActions}>
+          <Pressable
+            style={[styles.actionBtn, { backgroundColor: '#F59E0B18', borderColor: '#F59E0B33' }]}
+            onPress={() => onAddDevice(user.uid)}
+          >
+            <Smartphone size={14} color="#F59E0B" />
+            <Text style={[styles.actionBtnText, { color: '#F59E0B' }]}>Add Device</Text>
+          </Pressable>
           {user.role === 'user' ? (
             <Pressable
               style={[styles.actionBtn, { backgroundColor: '#DC262618', borderColor: '#DC262633' }]}
@@ -242,6 +252,7 @@ function UserItem({
 }
 
 export default function AdminUsersScreen() {
+  const router = useRouter();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -342,6 +353,10 @@ export default function AdminUsersScreen() {
     setUsers((prev) => [newUser, ...prev]);
   }
 
+  function handleAddDevice(uid: string) {
+    router.push(`/admin/install-device?userId=${uid}` as any);
+  }
+
   const adminCount = users.filter((u) => u.role === 'admin').length;
   const userCount = users.filter((u) => u.role === 'user').length;
 
@@ -409,6 +424,7 @@ export default function AdminUsersScreen() {
                   onPromote={confirmPromote}
                   onDemote={confirmDemote}
                   onDelete={confirmDelete}
+                  onAddDevice={handleAddDevice}
                 />
               </React.Fragment>
             ))}

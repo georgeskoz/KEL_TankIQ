@@ -6,12 +6,13 @@ import {
   StyleSheet,
   Pressable,
   StatusBar,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { Plus, Wifi, WifiOff } from 'lucide-react-native';
+import { Plus, Wifi, WifiOff, Trash2, Eye, MoreVertical } from 'lucide-react-native';
 import {
   MOCK_TANKS,
   MOCK_ALERTS,
@@ -31,8 +32,10 @@ import {
   subscribeUserAlerts,
   subscribeSensors,
   subscribeAlerts,
+  getFirebaseDB,
 } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { ref, remove } from 'firebase/database';
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
@@ -73,7 +76,104 @@ function StatCard({
   );
 }
 
-function TankCard({ tank }: { tank: Tank }) {
+function TankActionModal({
+  tank,
+  visible,
+  onClose,
+  onViewDetails,
+  onDelete,
+}: {
+  tank: Tank | null;
+  visible: boolean;
+  onClose: () => void;
+  onViewDetails: () => void;
+  onDelete: () => void;
+}) {
+  if (!tank) return null;
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <View style={styles.actionSheet}>
+          <View style={styles.actionSheetHandle} />
+          <Text style={styles.actionSheetTitle} numberOfLines={1}>{tank.name}</Text>
+          <Text style={styles.actionSheetSubtitle}>{tank.type} · {tank.level}%</Text>
+          <View style={styles.actionSheetDivider} />
+          <Pressable
+            style={({ pressed }) => [styles.actionSheetBtn, pressed && { opacity: 0.7 }]}
+            onPress={onViewDetails}
+          >
+            <View style={styles.actionSheetBtnIcon}>
+              <Eye size={18} color="#F59E0B" />
+            </View>
+            <Text style={styles.actionSheetBtnText}>View Details</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.actionSheetBtn, pressed && { opacity: 0.7 }]}
+            onPress={onDelete}
+          >
+            <View style={[styles.actionSheetBtnIcon, { backgroundColor: '#EF444418' }]}>
+              <Trash2 size={18} color="#EF4444" />
+            </View>
+            <Text style={[styles.actionSheetBtnText, { color: '#EF4444' }]}>Delete Tank</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.actionSheetCancelBtn, pressed && { opacity: 0.7 }]}
+            onPress={onClose}
+          >
+            <Text style={styles.actionSheetCancelText}>Cancel</Text>
+          </Pressable>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function DeleteConfirmModal({
+  tank,
+  visible,
+  onConfirm,
+  onCancel,
+}: {
+  tank: Tank | null;
+  visible: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!tank) return null;
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable style={styles.modalOverlay} onPress={onCancel}>
+        <View style={styles.confirmCard}>
+          <View style={styles.confirmIconWrap}>
+            <Trash2 size={24} color="#EF4444" />
+          </View>
+          <Text style={styles.confirmTitle}>Delete Tank</Text>
+          <Text style={styles.confirmMessage}>
+            Are you sure you want to delete{' '}
+            <Text style={{ color: '#E6EDF3', fontFamily: 'Inter_600SemiBold' }}>{tank.name}</Text>
+            {'? This will remove it from Firebase and cannot be undone.'}
+          </Text>
+          <View style={styles.confirmBtnRow}>
+            <Pressable style={styles.confirmCancelBtn} onPress={onCancel}>
+              <Text style={styles.confirmCancelText}>Cancel</Text>
+            </Pressable>
+            <Pressable style={styles.confirmDeleteBtn} onPress={onConfirm}>
+              <Text style={styles.confirmDeleteText}>Delete</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function TankCard({
+  tank,
+  onLongPress,
+}: {
+  tank: Tank;
+  onLongPress: (tank: Tank) => void;
+}) {
   const router = useRouter();
   const status = getTankStatus(tank);
   const statusColor = getStatusColor(status);
@@ -88,6 +188,11 @@ function TankCard({ tank }: { tank: Tank }) {
       onPress={() =>
         router.push({ pathname: '/tank-detail', params: { id: tank.id } })
       }
+      onLongPress={async () => {
+        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        onLongPress(tank);
+      }}
+      delayLongPress={400}
       style={({ pressed }) => [styles.tankCard, pressed && { opacity: 0.85 }]}
     >
       <LinearGradient
@@ -115,6 +220,7 @@ function TankCard({ tank }: { tank: Tank }) {
                 {tank.type.toUpperCase()}
               </Text>
             </View>
+            <MoreVertical size={14} color="#4B5563" />
           </View>
 
           {/* Level + volume */}
@@ -171,6 +277,9 @@ export default function DashboardScreen() {
   const [firebaseConnected, setFirebaseConnected] = useState(false);
   const [tanks, setTanks] = useState<Tank[]>(MOCK_TANKS);
   const [alerts, setAlerts] = useState<TankAlert[]>(MOCK_ALERTS);
+  const [actionTank, setActionTank] = useState<Tank | null>(null);
+  const [actionModalVisible, setActionModalVisible] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -180,7 +289,6 @@ export default function DashboardScreen() {
     let unsubAlerts: (() => void) | undefined;
 
     if (user) {
-      // Use user-scoped subscriptions when logged in
       unsubSensors = subscribeUserTanks(
         user.uid,
         isAdmin,
@@ -195,7 +303,6 @@ export default function DashboardScreen() {
         (liveAlerts) => setAlerts(liveAlerts)
       );
     } else {
-      // Fallback: show all sensors unauthenticated
       unsubSensors = subscribeSensors(
         (liveTanks) => {
           if (liveTanks.length > 0) setTanks(liveTanks);
@@ -216,8 +323,44 @@ export default function DashboardScreen() {
     (a) => a.type === 'critical' || a.type === 'low' || a.type === 'offline'
   ).length;
 
+  function handleLongPress(tank: Tank) {
+    setActionTank(tank);
+    setActionModalVisible(true);
+  }
+
+  function handleViewDetails() {
+    setActionModalVisible(false);
+    if (actionTank) {
+      router.push({ pathname: '/tank-detail', params: { id: actionTank.id } });
+    }
+  }
+
+  function handleDeletePress() {
+    setActionModalVisible(false);
+    setDeleteModalVisible(true);
+  }
+
+  async function handleConfirmDelete() {
+    if (!actionTank) return;
+    setDeleteModalVisible(false);
+    const db = getFirebaseDB();
+    if (db) {
+      try {
+        await remove(ref(db, `sensors/${actionTank.id}`));
+        setTanks((prev) => prev.filter((t) => t.id !== actionTank.id));
+      } catch (e) {
+        console.warn('[Dashboard] Delete failed:', e);
+      }
+    } else {
+      // If not Firebase, just remove from local state (mock mode)
+      setTanks((prev) => prev.filter((t) => t.id !== actionTank.id));
+    }
+    setActionTank(null);
+  }
+
   const handleAddTank = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    router.push('/add-tank' as any);
   };
 
   return (
@@ -281,7 +424,7 @@ export default function DashboardScreen() {
           showsVerticalScrollIndicator={false}
         >
           {tanks.map((tank) => (
-            <TankCard key={tank.id} tank={tank} />
+            <TankCard key={tank.id} tank={tank} onLongPress={handleLongPress} />
           ))}
           <View style={{ height: 100 }} />
         </ScrollView>
@@ -300,6 +443,21 @@ export default function DashboardScreen() {
           </LinearGradient>
         </Pressable>
       </View>
+
+      <TankActionModal
+        tank={actionTank}
+        visible={actionModalVisible}
+        onClose={() => setActionModalVisible(false)}
+        onViewDetails={handleViewDetails}
+        onDelete={handleDeletePress}
+      />
+
+      <DeleteConfirmModal
+        tank={actionTank}
+        visible={deleteModalVisible}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => { setDeleteModalVisible(false); setActionTank(null); }}
+      />
     </SafeAreaView>
   );
 }
@@ -544,5 +702,144 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    padding: 16,
+  },
+  actionSheet: {
+    backgroundColor: '#161B22',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#30363D',
+    padding: 16,
+    width: '100%',
+    gap: 4,
+  },
+  actionSheetHandle: {
+    width: 36,
+    height: 4,
+    backgroundColor: '#30363D',
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 8,
+  },
+  actionSheetTitle: {
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: '#E6EDF3',
+    textAlign: 'center',
+  },
+  actionSheetSubtitle: {
+    fontSize: 12,
+    fontFamily: 'IBMPlexMono_400Regular',
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  actionSheetDivider: {
+    height: 1,
+    backgroundColor: '#21262D',
+    marginVertical: 8,
+  },
+  actionSheetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+  },
+  actionSheetBtnIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#F59E0B18',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionSheetBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E6EDF3',
+  },
+  actionSheetCancelBtn: {
+    height: 48,
+    backgroundColor: '#21262D',
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  actionSheetCancelText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#8B949E',
+  },
+  confirmCard: {
+    backgroundColor: '#161B22',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#30363D',
+    padding: 24,
+    width: '100%',
+    maxWidth: 340,
+    alignItems: 'center',
+    gap: 12,
+  },
+  confirmIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#EF444422',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmTitle: {
+    fontSize: 17,
+    fontFamily: 'Inter_700Bold',
+    color: '#E6EDF3',
+    textAlign: 'center',
+  },
+  confirmMessage: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    color: '#8B949E',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  confirmBtnRow: {
+    flexDirection: 'row',
+    gap: 10,
+    width: '100%',
+    marginTop: 4,
+  },
+  confirmCancelBtn: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#21262D',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmCancelText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#8B949E',
+  },
+  confirmDeleteBtn: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#EF4444',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmDeleteText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#fff',
   },
 });

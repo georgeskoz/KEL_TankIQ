@@ -19,6 +19,7 @@ import {
   ChevronRight,
   LogOut,
   Shield,
+  UserPen,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { isFirebaseConfigured, subscribeSensors, signOut } from '@/lib/firebase';
@@ -143,6 +144,13 @@ export default function SettingsScreen() {
                     </View>
                   </View>
                 </View>
+
+                <View style={styles.divider} />
+                <SettingRow
+                  icon={<UserPen size={16} color="#F59E0B" />}
+                  label="Edit Profile"
+                  onPress={() => router.push('/edit-profile' as any)}
+                />
 
                 {user.role === 'admin' ? (
                   <>
