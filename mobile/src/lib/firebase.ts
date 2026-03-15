@@ -399,10 +399,8 @@ export function subscribeUserTanks(
       if (isAdmin) {
         onData(all);
       } else {
-        // Filter by userId, but include sensors without userId for backwards compat
-        const filtered = all.filter(
-          (t: any) => !t.userId || t.userId === userId
-        );
+        // Only show tanks that belong to this user
+        const filtered = all.filter((t) => t.userId === userId);
         onData(filtered);
       }
     },
@@ -443,9 +441,9 @@ export function subscribeUserAlerts(
     if (isAdmin) {
       onData(all);
     } else {
-      // Filter by userId if present, include all if no userId (backwards compat)
+      // Only show alerts for this user's tanks
       const filtered = all.filter(
-        (a: any) => !a.userId || a.userId === userId
+        (a: any) => a.userId === userId
       );
       onData(filtered);
     }
@@ -478,6 +476,7 @@ function parseSensor(id: string, raw: any): Tank {
     lastUpdated: ts,
     signalStrength: signal,
     online: isOnline,
+    userId: raw.userId || undefined,
   };
 }
 

@@ -14,6 +14,7 @@ export interface Tank {
   lastUpdated: Date;
   signalStrength: number;
   online: boolean;
+  userId?: string;
 }
 
 export interface TankAlert {
