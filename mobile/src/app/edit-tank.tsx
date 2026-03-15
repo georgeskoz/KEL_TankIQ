@@ -433,10 +433,12 @@ export default function EditTankScreen() {
           <Pressable
             testID="delete-tank-button"
             onPress={() => setDeleteModal(true)}
-            style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.75 }]}
+            style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.85 }]}
           >
-            <Trash2 size={18} color="#EF4444" strokeWidth={2} />
-            <Text style={styles.deleteBtnText}>Delete Tank</Text>
+            <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.deleteBtnGradient}>
+              <Trash2 size={18} color="#fff" strokeWidth={2.5} />
+              <Text style={styles.deleteBtnText}>Delete Tank</Text>
+            </LinearGradient>
           </Pressable>
 
           <View style={{ height: 40 }} />
@@ -729,21 +731,26 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   deleteBtn: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginTop: 12,
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  deleteBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    marginTop: 12,
-    height: 50,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#EF4444',
-    backgroundColor: '#EF444410',
+    gap: 10,
+    height: 54,
   },
   deleteBtnText: {
-    fontSize: 15,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#EF4444',
-    letterSpacing: 0.2,
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: '#fff',
+    letterSpacing: 0.3,
   },
 });
