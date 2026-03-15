@@ -292,16 +292,16 @@ export default function SettingsScreen() {
           {user ? (
             <>
               <SectionHeader title="ACCOUNT" />
-              <View style={styles.card}>
-                <Pressable
-                  testID="logout-button"
-                  onPress={handleLogout}
-                  style={({ pressed }) => [styles.logoutRow, pressed && { opacity: 0.7 }]}
-                >
-                  <LogOut size={16} color="#EF4444" />
+              <Pressable
+                testID="logout-button"
+                onPress={handleLogout}
+                style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.85 }]}
+              >
+                <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.logoutBtnGradient}>
+                  <LogOut size={18} color="#fff" strokeWidth={2.5} />
                   <Text style={styles.logoutText}>Sign Out</Text>
-                </Pressable>
-              </View>
+                </LinearGradient>
+              </Pressable>
             </>
           ) : null}
 
@@ -515,15 +515,28 @@ const styles = StyleSheet.create({
     color: '#4B5563',
     marginTop: 8,
   },
-  logoutRow: {
+  logoutBtn: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  logoutBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 16,
+    justifyContent: 'center',
+    gap: 10,
+    height: 54,
   },
   logoutText: {
-    fontSize: 15,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#EF4444',
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: '#fff',
+    letterSpacing: 0.3,
   },
 });

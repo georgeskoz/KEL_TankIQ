@@ -176,7 +176,7 @@ export default function AdminDashboardScreen() {
             onPress={handleLogout}
             style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.7 }]}
           >
-            <LogOut size={18} color="#DC2626" />
+            <LogOut size={18} color="#fff" strokeWidth={2.5} />
           </Pressable>
         </LinearGradient>
 
@@ -350,11 +350,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#DC262618',
-    borderWidth: 1,
-    borderColor: '#DC262633',
+    backgroundColor: '#EF4444',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 5,
   },
   scroll: {
     flex: 1,
