@@ -83,7 +83,6 @@ export default function LoginScreen() {
             style={styles.logoImage}
             resizeMode="contain"
           />
-          <Text style={styles.logoSubtitle}>INDUSTRIAL MONITOR</Text>
         </View>
 
         {/* Card */}
