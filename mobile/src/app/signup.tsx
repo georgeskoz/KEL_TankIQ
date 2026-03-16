@@ -8,6 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Modal,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -101,18 +102,11 @@ export default function SignupScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.logoRow}>
-            <LinearGradient
-              colors={['#F59E0B', '#D97706']}
-              style={styles.logoIcon}
-            >
-              <Text style={styles.logoEmoji}>🛢️</Text>
-            </LinearGradient>
-            <View>
-              <Text style={styles.logoTitle}>KEL TankIQ</Text>
-              <Text style={styles.logoSubtitle}>INDUSTRIAL MONITOR</Text>
-            </View>
-          </View>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
         </View>
 
         {/* Card */}
@@ -306,6 +300,11 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 24,
     marginTop: 8,
+  },
+  logoImage: {
+    width: 220,
+    height: 100,
+    alignSelf: 'center',
   },
   logoRow: {
     flexDirection: 'row',

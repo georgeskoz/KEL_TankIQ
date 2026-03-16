@@ -8,6 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Modal,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -77,15 +78,11 @@ export default function LoginScreen() {
       >
         {/* Logo */}
         <View style={styles.logoSection}>
-          <View style={styles.logoIconWrap}>
-            <LinearGradient
-              colors={['#F59E0B', '#D97706']}
-              style={styles.logoIconGradient}
-            >
-              <Text style={styles.logoEmoji}>🛢️</Text>
-            </LinearGradient>
-          </View>
-          <Text style={styles.logoTitle}>KEL TankIQ</Text>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
           <Text style={styles.logoSubtitle}>INDUSTRIAL MONITOR</Text>
         </View>
 
@@ -241,29 +238,10 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     marginTop: 20,
   },
-  logoIconWrap: {
-    marginBottom: 16,
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 10,
-  },
-  logoIconGradient: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoEmoji: {
-    fontSize: 36,
-  },
-  logoTitle: {
-    fontSize: 26,
-    fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
-    letterSpacing: 2,
+  logoImage: {
+    width: 220,
+    height: 110,
+    marginBottom: 8,
   },
   logoSubtitle: {
     fontSize: 10,
