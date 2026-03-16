@@ -36,7 +36,7 @@ export default function TabLayout() {
           headerStyle: { backgroundColor: '#252525' },
           headerTintColor: '#F59E0B',
           headerTitle: 'All Tanks',
-          headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
+          headerTitleStyle: { color: '#FFFFFF', fontFamily: 'IBMPlexMono_700Bold' },
           headerRight: () =>
             role === 'admin' ? (
               <Pressable

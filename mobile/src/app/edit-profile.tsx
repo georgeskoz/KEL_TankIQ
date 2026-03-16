@@ -250,7 +250,7 @@ export default function EditProfileScreen() {
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
             testID="back-button"
           >
-            <ArrowLeft size={20} color="#E6EDF3" />
+            <ArrowLeft size={20} color="#FFFFFF" />
           </Pressable>
           <View style={styles.headerCenter}>
             <Text style={styles.headerTitle}>Edit Profile</Text>
@@ -275,7 +275,7 @@ export default function EditProfileScreen() {
           <View style={styles.card}>
             <InputField
               label="Display Name"
-              icon={<User size={16} color="#8B949E" />}
+              icon={<User size={16} color="#FFFFFF" />}
               value={displayName}
               onChangeText={setDisplayName}
               placeholder="Your full name"
@@ -285,7 +285,7 @@ export default function EditProfileScreen() {
             <View style={styles.cardDivider} />
             <InputField
               label="Company"
-              icon={<Building2 size={16} color="#8B949E" />}
+              icon={<Building2 size={16} color="#FFFFFF" />}
               value={company}
               onChangeText={setCompany}
               placeholder="Company or organization"
@@ -295,7 +295,7 @@ export default function EditProfileScreen() {
             <View style={styles.cardDivider} />
             <InputField
               label="Phone"
-              icon={<Phone size={16} color="#8B949E" />}
+              icon={<Phone size={16} color="#FFFFFF" />}
               value={phone}
               onChangeText={setPhone}
               placeholder="+1 234 567 8900"
@@ -325,7 +325,7 @@ export default function EditProfileScreen() {
           <View style={styles.card}>
             <InputField
               label="Current Password"
-              icon={<Lock size={16} color="#8B949E" />}
+              icon={<Lock size={16} color="#FFFFFF" />}
               value={currentPassword}
               onChangeText={setCurrentPassword}
               placeholder="Enter current password"
@@ -336,7 +336,7 @@ export default function EditProfileScreen() {
             <View style={styles.cardDivider} />
             <InputField
               label="New Password"
-              icon={<Lock size={16} color="#8B949E" />}
+              icon={<Lock size={16} color="#FFFFFF" />}
               value={newPassword}
               onChangeText={setNewPassword}
               placeholder="At least 6 characters"
@@ -347,7 +347,7 @@ export default function EditProfileScreen() {
             <View style={styles.cardDivider} />
             <InputField
               label="Confirm New Password"
-              icon={<Lock size={16} color="#8B949E" />}
+              icon={<Lock size={16} color="#FFFFFF" />}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               placeholder="Repeat new password"
@@ -370,9 +370,9 @@ export default function EditProfileScreen() {
           >
             <View style={[styles.saveBtnGradient, { backgroundColor: '#5A5A5A' }]}>
               {savingPassword ? (
-                <ActivityIndicator color="#E6EDF3" size="small" />
+                <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
-                <Text style={[styles.saveBtnText, { color: '#E6EDF3' }]}>Change Password</Text>
+                <Text style={[styles.saveBtnText, { color: '#FFFFFF' }]}>Change Password</Text>
               )}
             </View>
           </Pressable>
@@ -429,13 +429,13 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   headerSubtitle: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     marginTop: 2,
   },
   scroll: {
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginBottom: 10,
     marginLeft: 2,
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_500Medium',
-    color: '#6B7280',
+    color: '#E0E0E0',
     letterSpacing: 0.5,
     marginBottom: 8,
   },
@@ -493,8 +493,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   saveBtn: {
     borderRadius: 12,
@@ -546,13 +546,13 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   modalMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 20,
   },

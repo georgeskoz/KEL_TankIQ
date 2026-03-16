@@ -25,7 +25,7 @@ const TANK_TYPES: { label: TankType; color: string; bg: string; border: string }
   { label: 'Diesel', color: '#F59E0B', bg: '#F59E0B18', border: '#F59E0B33' },
   { label: 'Oil', color: '#8B5CF6', bg: '#8B5CF618', border: '#8B5CF633' },
   { label: 'Gasoline', color: '#EAB308', bg: '#EAB30818', border: '#EAB30833' },
-  { label: 'Other', color: '#6B7280', bg: '#6B728018', border: '#6B728033' },
+  { label: 'Other', color: '#E0E0E0', bg: '#E0E0E018', border: '#E0E0E033' },
 ];
 
 function InfoModal({
@@ -230,7 +230,7 @@ export default function EditTankScreen() {
               style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
               testID="back-button"
             >
-              <ArrowLeft size={20} color="#E6EDF3" />
+              <ArrowLeft size={20} color="#FFFFFF" />
             </Pressable>
             <View style={styles.headerCenter}>
               <Text style={styles.headerTitle}>Edit Tank</Text>
@@ -255,7 +255,7 @@ export default function EditTankScreen() {
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
             testID="back-button"
           >
-            <ArrowLeft size={20} color="#E6EDF3" />
+            <ArrowLeft size={20} color="#FFFFFF" />
           </Pressable>
           <View style={styles.headerCenter}>
             <Text style={styles.headerTitle}>Edit Tank</Text>
@@ -320,7 +320,7 @@ export default function EditTankScreen() {
                   ]}
                 >
                   <View style={[styles.chipDot, { backgroundColor: t.color }]} />
-                  <Text style={[styles.chipText, { color: type === t.label ? t.color : '#6B7280' }]}>
+                  <Text style={[styles.chipText, { color: type === t.label ? t.color : '#E0E0E0' }]}>
                     {t.label}
                   </Text>
                 </Pressable>
@@ -495,13 +495,13 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   headerSubtitle: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     marginTop: 2,
   },
   loadingWrap: {
@@ -522,13 +522,13 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginBottom: 8,
   },
   sectionHint: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#4B5563',
     marginBottom: 8,
     marginTop: -4,
@@ -546,8 +546,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   inputUnit: {
     fontSize: 13,
@@ -618,12 +618,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   thresholdUnit: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   saveBtn: {
     borderRadius: 12,
@@ -676,13 +676,13 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   modalMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   deleteModalCancelText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   deleteModalConfirmBtn: {
     backgroundColor: '#EF4444',

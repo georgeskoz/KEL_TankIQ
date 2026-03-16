@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   logoTitle: {
     fontSize: 20,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 1.5,
   },
   logoSubtitle: {
@@ -344,13 +344,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 20,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   cardSubtitle: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     marginBottom: 24,
   },
   inputGroup: {
@@ -358,8 +358,8 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
     marginBottom: 6,
     letterSpacing: 0.5,
   },
@@ -379,8 +379,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   inputPassword: {
     paddingRight: 8,
@@ -436,8 +436,8 @@ const styles = StyleSheet.create({
   },
   signInText: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   signInLink: {
     fontSize: 13,
@@ -464,12 +464,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   modalMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     lineHeight: 20,
   },
   modalBtn: {

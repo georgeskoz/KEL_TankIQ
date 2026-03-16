@@ -355,7 +355,7 @@ export default function TankDetailScreen() {
           onPress={() => router.push({ pathname: '/edit-tank', params: { id: tank.id } })}
           style={({ pressed }) => [detailStyles.editBtn, pressed && { opacity: 0.6 }]}
         >
-          <Edit3 size={18} color="#8B949E" />
+          <Edit3 size={18} color="#FFFFFF" />
         </Pressable>
       </View>
 
@@ -386,7 +386,7 @@ export default function TankDetailScreen() {
                 </>
               ) : (
                 <>
-                  <WifiOff size={14} color="#6B7280" />
+                  <WifiOff size={14} color="#E0E0E0" />
                   <Text style={detailStyles.signalText}>Offline</Text>
                 </>
               )}
@@ -404,7 +404,7 @@ export default function TankDetailScreen() {
 
         {/* Alert thresholds */}
         <View style={detailStyles.sectionHeader}>
-          <Activity size={14} color="#8B949E" />
+          <Activity size={14} color="#FFFFFF" />
           <Text style={detailStyles.sectionTitle}>ALERT THRESHOLDS</Text>
         </View>
         <View style={detailStyles.card}>
@@ -438,7 +438,7 @@ export default function TankDetailScreen() {
 
         {/* Sensor info */}
         <View style={detailStyles.sectionHeader}>
-          <Thermometer size={14} color="#8B949E" />
+          <Thermometer size={14} color="#FFFFFF" />
           <Text style={detailStyles.sectionTitle}>SENSOR</Text>
         </View>
         <View style={detailStyles.card}>
@@ -458,9 +458,9 @@ export default function TankDetailScreen() {
               {tank.online ? (
                 <Wifi size={12} color="#10B981" />
               ) : (
-                <WifiOff size={12} color="#6B7280" />
+                <WifiOff size={12} color="#E0E0E0" />
               )}
-              <Text style={[detailStyles.sensorValue, { color: tank.online ? '#10B981' : '#6B7280' }]}>
+              <Text style={[detailStyles.sensorValue, { color: tank.online ? '#10B981' : '#E0E0E0' }]}>
                 {tank.online ? `${tank.signalStrength} dBm` : 'Offline'}
               </Text>
             </View>
@@ -469,7 +469,7 @@ export default function TankDetailScreen() {
 
         {/* History chart */}
         <View style={detailStyles.sectionHeader}>
-          <Activity size={14} color="#8B949E" />
+          <Activity size={14} color="#FFFFFF" />
           <Text style={detailStyles.sectionTitle}>LEVEL HISTORY (8H)</Text>
         </View>
         <View style={detailStyles.card}>
@@ -510,7 +510,7 @@ const detailStyles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   typeBadge: {
     alignSelf: 'flex-start',
@@ -592,7 +592,7 @@ const detailStyles = StyleSheet.create({
   signalText: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   statsGrid: {
     flexDirection: 'row',
@@ -613,18 +613,18 @@ const detailStyles = StyleSheet.create({
   statBoxLabel: {
     fontSize: 10,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 1.5,
   },
   statBoxValue: {
     fontSize: 20,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   statBoxUnit: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -636,7 +636,7 @@ const detailStyles = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
   },
   card: {
@@ -666,18 +666,18 @@ const detailStyles = StyleSheet.create({
   thresholdLabel: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'Inter_500Medium',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
   },
   thresholdValue: {
     fontSize: 14,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   thresholdVolume: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   sensorRow: {
     flexDirection: 'row',
@@ -687,12 +687,12 @@ const detailStyles = StyleSheet.create({
   },
   sensorLabel: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
   },
   sensorValue: {
     fontSize: 13,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
 });

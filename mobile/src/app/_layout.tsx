@@ -12,8 +12,8 @@ import {
   IBMPlexMono_700Bold,
 } from '@expo-google-fonts/ibm-plex-mono';
 import {
-  Inter_400Regular,
-  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
@@ -36,7 +36,7 @@ const DARK_THEME = {
     ...DarkTheme.colors,
     background: '#5A5A5A',
     card: '#252525',
-    text: '#E6EDF3',
+    text: '#FFFFFF',
     border: '#30363D',
     primary: '#F59E0B',
   },
@@ -99,8 +99,8 @@ function RootLayoutNav() {
         screenOptions={{
           contentStyle: { backgroundColor: '#5A5A5A' },
           headerStyle: { backgroundColor: '#252525' },
-          headerTintColor: '#E6EDF3',
-          headerTitleStyle: { color: '#E6EDF3' },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: { color: '#FFFFFF' },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -114,7 +114,7 @@ function RootLayoutNav() {
             title: 'Tank Detail',
             headerStyle: { backgroundColor: '#252525' },
             headerTintColor: '#F59E0B',
-            headerTitleStyle: { color: '#E6EDF3' },
+            headerTitleStyle: { color: '#FFFFFF' },
           }}
         />
         <Stack.Screen
@@ -139,8 +139,8 @@ export default function RootLayout() {
     IBMPlexMono_400Regular,
     IBMPlexMono_500Medium,
     IBMPlexMono_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
     Inter_600SemiBold,
     Inter_700Bold,
   });

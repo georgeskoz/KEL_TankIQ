@@ -7,7 +7,7 @@ export default function AdminLayout() {
         contentStyle: { backgroundColor: '#5A5A5A' },
         headerStyle: { backgroundColor: '#252525' },
         headerTintColor: '#F59E0B',
-        headerTitleStyle: { color: '#E6EDF3' },
+        headerTitleStyle: { color: '#FFFFFF' },
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -17,7 +17,7 @@ export default function AdminLayout() {
           title: 'Manage Users',
           headerStyle: { backgroundColor: '#252525' },
           headerTintColor: '#F59E0B',
-          headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
+          headerTitleStyle: { color: '#FFFFFF', fontFamily: 'IBMPlexMono_700Bold' },
         }}
       />
       <Stack.Screen

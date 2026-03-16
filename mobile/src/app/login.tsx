@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 28,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginTop: 4,
   },
@@ -271,13 +271,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 20,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   cardSubtitle: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     marginBottom: 24,
   },
   inputGroup: {
@@ -285,8 +285,8 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
     marginBottom: 6,
     letterSpacing: 0.5,
   },
@@ -306,8 +306,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   inputPassword: {
     paddingRight: 8,
@@ -345,8 +345,8 @@ const styles = StyleSheet.create({
   },
   createAccountText: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   createAccountLink: {
     fontSize: 13,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   demoEmail: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   demoPassword: {
     fontSize: 11,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   },
   noFirebaseNote: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#F59E0B',
     textAlign: 'center',
     marginTop: 4,
@@ -435,12 +435,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   modalMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     lineHeight: 20,
   },
   modalBtn: {

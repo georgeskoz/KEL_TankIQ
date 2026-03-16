@@ -39,7 +39,7 @@ import { ref, remove } from 'firebase/database';
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
-    return <WifiOff size={12} color="#6B7280" />;
+    return <WifiOff size={12} color="#E0E0E0" />;
   }
   return (
     <View style={styles.signalBars}>
@@ -161,7 +161,7 @@ function DeleteConfirmModal({
           <Text style={styles.confirmTitle}>Delete Tank</Text>
           <Text style={styles.confirmMessage}>
             Are you sure you want to delete{' '}
-            <Text style={{ color: '#E6EDF3', fontFamily: 'Inter_600SemiBold' }}>{tank.name}</Text>
+            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' }}>{tank.name}</Text>
             {'? This will remove it from Firebase and cannot be undone.'}
           </Text>
           <View style={styles.confirmBtnRow}>
@@ -424,7 +424,7 @@ export default function DashboardScreen() {
           style={{ flexGrow: 0 }}
           contentContainerStyle={styles.statsRow}
         >
-          <StatCard label="Total Tanks" value={tanks.length} color="#E6EDF3" />
+          <StatCard label="Total Tanks" value={tanks.length} color="#FFFFFF" />
           <StatCard label="Online" value={onlineCount} color="#10B981" />
           <StatCard label="Active Alerts" value={alertCount} color="#EF4444" />
           <StatCard
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 1,
   },
   headerTitleAccent: {
@@ -518,8 +518,8 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     letterSpacing: 0.5,
     marginTop: 2,
   },
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   connectionText: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_500Medium',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   statsRow: {
     paddingHorizontal: 20,
@@ -566,8 +566,8 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 10,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
     marginTop: 2,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
   },
   sectionCount: {
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   typeBadge: {
     paddingHorizontal: 7,
@@ -644,19 +644,19 @@ const styles = StyleSheet.create({
   levelValue: {
     fontSize: 28,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     lineHeight: 32,
   },
   levelUnit: {
     fontSize: 14,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#8B949E',
+    color: '#FFFFFF',
     marginBottom: 2,
   },
   volumeText: {
     fontSize: 13,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#8B949E',
+    color: '#FFFFFF',
     marginLeft: 8,
     marginBottom: 2,
   },
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 11,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'Inter_700Bold',
     letterSpacing: 0.3,
   },
   separator: {
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
   },
   updateTime: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#4B5563',
   },
   signalBars: {
@@ -759,13 +759,13 @@ const styles = StyleSheet.create({
   actionSheetTitle: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   actionSheetSubtitle: {
     fontSize: 12,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#6B7280',
+    color: '#E0E0E0',
     textAlign: 'center',
     marginBottom: 4,
   },
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   actionSheetBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   actionSheetCancelBtn: {
     height: 48,
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
   actionSheetCancelText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   confirmCard: {
     backgroundColor: '#252525',
@@ -829,13 +829,13 @@ const styles = StyleSheet.create({
   confirmTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   confirmMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
   confirmCancelText: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   confirmDeleteBtn: {
     flex: 1,

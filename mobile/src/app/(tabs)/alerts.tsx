@@ -26,7 +26,7 @@ function alertIcon(type: TankAlert['type']) {
     case 'high':
       return <TrendingUp size={18} color="#F59E0B" />;
     case 'offline':
-      return <WifiOff size={18} color="#6B7280" />;
+      return <WifiOff size={18} color="#E0E0E0" />;
     case 'restored':
       return <CheckCircle size={18} color="#10B981" />;
   }
@@ -40,7 +40,7 @@ function alertColor(type: TankAlert['type']): string {
     case 'high':
       return '#F59E0B';
     case 'offline':
-      return '#6B7280';
+      return '#E0E0E0';
     case 'restored':
       return '#10B981';
   }
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 1,
   },
   countBadge: {
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginBottom: 10,
     marginLeft: 2,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   alertTankName: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     flex: 1,
   },
   alertBadge: {
@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
   },
   alertMessage: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     lineHeight: 18,
   },
   alertFooter: {
@@ -269,11 +269,11 @@ const styles = StyleSheet.create({
   alertLevel: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_500Medium',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   alertTime: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#4B5563',
   },
   emptyCard: {
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
   },
 });

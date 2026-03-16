@@ -171,16 +171,16 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.firebaseStatus}>
               <View style={styles.firebaseLeft}>
-                <Wifi size={18} color={firebaseConnected ? '#10B981' : '#6B7280'} />
+                <Wifi size={18} color={firebaseConnected ? '#10B981' : '#E0E0E0'} />
                 <View>
                   <Text style={styles.firebaseTitle}>Firebase Realtime DB</Text>
-                  <Text style={[styles.firebaseSubtitle, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#6B7280' }]}>
+                  <Text style={[styles.firebaseSubtitle, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#E0E0E0' }]}>
                     {firebaseConnected ? 'Connected — Live data' : configured ? 'Connecting...' : 'Add ENV vars to connect'}
                   </Text>
                 </View>
               </View>
-              <View style={[styles.statusPill, { backgroundColor: firebaseConnected ? '#10B98122' : configured ? '#F59E0B22' : '#6B728022', borderColor: firebaseConnected ? '#10B98144' : configured ? '#F59E0B44' : '#6B728044' }]}>
-                <Text style={[styles.statusPillText, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#6B7280' }]}>
+              <View style={[styles.statusPill, { backgroundColor: firebaseConnected ? '#10B98122' : configured ? '#F59E0B22' : '#E0E0E022', borderColor: firebaseConnected ? '#10B98144' : configured ? '#F59E0B44' : '#E0E0E044' }]}>
+                <Text style={[styles.statusPillText, { color: firebaseConnected ? '#10B981' : configured ? '#F59E0B' : '#E0E0E0' }]}>
                   {firebaseConnected ? 'LIVE' : configured ? 'WAIT' : 'DEMO'}
                 </Text>
               </View>
@@ -192,7 +192,7 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.settingRow}>
               <View style={styles.settingIcon}>
-                <Clock size={16} color="#8B949E" />
+                <Clock size={16} color="#FFFFFF" />
               </View>
               <Text style={styles.settingLabel}>Update Interval</Text>
               <View style={styles.segmentRow}>
@@ -217,7 +217,7 @@ export default function SettingsScreen() {
 
             <View style={styles.settingRow}>
               <View style={styles.settingIcon}>
-                <Gauge size={16} color="#8B949E" />
+                <Gauge size={16} color="#FFFFFF" />
               </View>
               <Text style={styles.settingLabel}>Units</Text>
               <View style={styles.segmentRow}>
@@ -243,7 +243,7 @@ export default function SettingsScreen() {
           <SectionHeader title="NOTIFICATIONS" />
           <View style={styles.card}>
             <SettingRow
-              icon={<Bell size={16} color="#8B949E" />}
+              icon={<Bell size={16} color="#FFFFFF" />}
               label="Push Notifications"
             >
               <Switch
@@ -257,7 +257,7 @@ export default function SettingsScreen() {
             <View style={styles.divider} />
 
             <SettingRow
-              icon={<Volume2 size={16} color="#8B949E" />}
+              icon={<Volume2 size={16} color="#FFFFFF" />}
               label="Sound Alerts"
             >
               <Switch
@@ -273,7 +273,7 @@ export default function SettingsScreen() {
           <SectionHeader title="ABOUT" />
           <View style={styles.card}>
             <SettingRow
-              icon={<Info size={16} color="#8B949E" />}
+              icon={<Info size={16} color="#FFFFFF" />}
               label="App Version"
               value="1.0.0"
             />
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 1,
   },
   scroll: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginBottom: 8,
     marginLeft: 2,
@@ -379,12 +379,12 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 16,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   profileEmail: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   roleBadge: {
     alignSelf: 'flex-start',
@@ -415,11 +415,11 @@ const styles = StyleSheet.create({
   firebaseTitle: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   firebaseSubtitle: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     marginTop: 2,
   },
   statusPill: {
@@ -446,8 +446,8 @@ const styles = StyleSheet.create({
   settingLabel: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'Inter_500Medium',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
   },
   settingRight: {
     flexDirection: 'row',
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   settingValue: {
     fontSize: 13,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   divider: {
     height: 1,
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   segmentText: {
     fontSize: 11,
     fontFamily: 'IBMPlexMono_500Medium',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   segmentTextActive: {
     color: '#5A5A5A',
@@ -502,14 +502,14 @@ const styles = StyleSheet.create({
   },
   aboutSubtitle: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
     marginBottom: 8,
   },
   aboutBody: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     lineHeight: 20,
   },
   aboutFooter: {

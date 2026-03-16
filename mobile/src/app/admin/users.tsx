@@ -482,8 +482,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   filterRow: {
     flexDirection: 'row',
@@ -508,8 +508,8 @@ const styles = StyleSheet.create({
   },
   filterTabText: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
-    color: '#6B7280',
+    fontFamily: 'Inter_700Bold',
+    color: '#E0E0E0',
   },
   filterTabTextActive: {
     color: '#F59E0B',
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   filterCountText: {
     fontSize: 10,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#6B7280',
+    color: '#E0E0E0',
   },
   filterCountTextActive: {
     color: '#F59E0B',
@@ -570,12 +570,12 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   userEmail: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   userRight: {
     flexDirection: 'row',
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   },
   actionBtnText: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'Inter_700Bold',
   },
   fab: {
     position: 'absolute',
@@ -640,12 +640,12 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'Inter_700Bold',
     color: '#4B5563',
   },
   emptySubtext: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#374151',
     textAlign: 'center',
     paddingHorizontal: 32,
@@ -670,12 +670,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontFamily: 'Inter_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   modalMessage: {
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#8B949E',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
     lineHeight: 20,
   },
   modalBtnRow: {
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
   modalCancelText: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#8B949E',
+    color: '#FFFFFF',
   },
   modalConfirmBtn: {
     flex: 1,
@@ -716,8 +716,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 44,
     fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: '#E6EDF3',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
   roleToggleRow: {
     flexDirection: 'row',
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   },
   roleToggleText: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'Inter_700Bold',
     color: '#4B5563',
   },
   roleToggleTextActive: {
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   },
   addError: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     color: '#EF4444',
   },
 });

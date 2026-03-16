@@ -337,13 +337,13 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   headerGreeting: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
     marginTop: 1,
   },
   logoutBtn: {
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 10,
     fontFamily: 'IBMPlexMono_700Bold',
-    color: '#8B949E',
+    color: '#FFFFFF',
     letterSpacing: 2,
     marginBottom: 10,
     marginLeft: 2,
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   },
   seeAll: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'Inter_700Bold',
     color: '#F59E0B',
   },
   statsGrid: {
@@ -416,8 +416,8 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    fontFamily: 'Inter_500Medium',
-    color: '#8B949E',
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
     letterSpacing: 0.3,
   },
   card: {
@@ -449,12 +449,12 @@ const styles = StyleSheet.create({
   actionLabel: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   actionSubtitle: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   divider: {
     height: 1,
@@ -482,12 +482,12 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#E6EDF3',
+    color: '#FFFFFF',
   },
   userEmail: {
     fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: '#6B7280',
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
   },
   roleBadge: {
     paddingHorizontal: 8,
