@@ -108,7 +108,7 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.container}>
         <LinearGradient
-          colors={['#4A4A4A', '#5A5A5A']}
+          colors={['#252525', '#5A5A5A']}
           style={styles.header}
         >
           <Text style={styles.headerTitle}>Settings</Text>
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',

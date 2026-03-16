@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#5A5A5A',
   },
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5A5A5A',
   },
   userItemWrap: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

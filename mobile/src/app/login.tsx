@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#5A5A5A',
+    backgroundColor: '#252525',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   signInBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#5A5A5A',
+    color: '#0D1117',
     letterSpacing: 0.3,
   },
   createAccountRow: {
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   demoCard: {
     width: '100%',
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -454,6 +454,6 @@ const styles = StyleSheet.create({
   modalBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#5A5A5A',
+    color: '#0D1117',
   },
 });

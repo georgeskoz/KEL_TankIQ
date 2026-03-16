@@ -160,7 +160,7 @@ export default function AdminDashboardScreen() {
       <View style={styles.container}>
         {/* Header */}
         <LinearGradient
-          colors={['#1A0A0A', '#4A4A4A']}
+          colors={['#1A0A0A', '#252525']}
           style={styles.header}
         >
           <View style={styles.headerLeft}>
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',

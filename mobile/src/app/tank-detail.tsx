@@ -365,7 +365,7 @@ export default function TankDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Main visualization */}
-        <LinearGradient colors={['#4A4A4A', '#0F1419']} style={detailStyles.vizCard}>
+        <LinearGradient colors={['#252525', '#0F1419']} style={detailStyles.vizCard}>
           <LargeTankFill level={tank.level} online={tank.online} />
 
           {/* Status + signal */}
@@ -501,7 +501,7 @@ const detailStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#30363D',
     alignItems: 'center',
@@ -529,7 +529,7 @@ const detailStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#30363D',
     alignItems: 'center',
@@ -603,7 +603,7 @@ const detailStyles = StyleSheet.create({
   statBox: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#5A5A5A',
     borderRadius: 10,
@@ -640,7 +640,7 @@ const detailStyles = StyleSheet.create({
     letterSpacing: 2,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',

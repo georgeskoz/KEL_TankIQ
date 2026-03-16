@@ -116,7 +116,7 @@ export default function AlertsScreen() {
       <View style={styles.container}>
         {/* Header */}
         <LinearGradient
-          colors={['#4A4A4A', '#5A5A5A']}
+          colors={['#252525', '#5A5A5A']}
           style={styles.header}
         >
           <Text style={styles.headerTitle}>Alerts</Text>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   alertCard: {
     flexDirection: 'row',
     gap: 12,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#5A5A5A',
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   emptyCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#5A5A5A',
     borderRadius: 10,

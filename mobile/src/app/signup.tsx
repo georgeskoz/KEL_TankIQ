@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

@@ -145,7 +145,7 @@ export default function AddTankScreen() {
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeTop}>
         {/* Header */}
-        <LinearGradient colors={['#4A4A4A', '#5A5A5A']} style={styles.header}>
+        <LinearGradient colors={['#252525', '#5A5A5A']} style={styles.header}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -199,7 +199,7 @@ export default function AddTankScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: type === t.label ? t.bg : '#4A4A4A',
+                      backgroundColor: type === t.label ? t.bg : '#252525',
                       borderColor: type === t.label ? t.border : '#5A5A5A',
                     },
                   ]}
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#5A5A5A',
   },
   safeTop: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
   },
   header: {
     flexDirection: 'row',
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   thresholdItem: {
     flex: 1,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#5A5A5A',
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

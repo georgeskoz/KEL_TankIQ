@@ -244,7 +244,7 @@ export default function EditProfileScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeTop}>
-        <LinearGradient colors={['#4A4A4A', '#5A5A5A']} style={styles.header}>
+        <LinearGradient colors={['#252525', '#5A5A5A']} style={styles.header}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   safeTop: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
   },
   header: {
     flexDirection: 'row',
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   card: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#5A5A5A',
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

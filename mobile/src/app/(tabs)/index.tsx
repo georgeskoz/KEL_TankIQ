@@ -207,7 +207,7 @@ function TankCard({
       style={({ pressed }) => [styles.tankCard, pressed && { opacity: 0.85 }]}
     >
       <LinearGradient
-        colors={['#4A4A4A', '#0F1419']}
+        colors={['#252525', '#0F1419']}
         style={styles.tankCardGradient}
       >
         {/* Left: fill bar */}
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   statCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderWidth: 1,
     borderColor: '#5A5A5A',
     borderRadius: 10,
@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   actionSheet: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     color: '#8B949E',
   },
   confirmCard: {
-    backgroundColor: '#4A4A4A',
+    backgroundColor: '#252525',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

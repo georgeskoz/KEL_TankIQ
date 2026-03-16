@@ -35,7 +35,7 @@ const DARK_THEME = {
   colors: {
     ...DarkTheme.colors,
     background: '#5A5A5A',
-    card: '#4A4A4A',
+    card: '#252525',
     text: '#E6EDF3',
     border: '#30363D',
     primary: '#F59E0B',
@@ -98,7 +98,7 @@ function RootLayoutNav() {
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: '#5A5A5A' },
-          headerStyle: { backgroundColor: '#4A4A4A' },
+          headerStyle: { backgroundColor: '#252525' },
           headerTintColor: '#E6EDF3',
           headerTitleStyle: { color: '#E6EDF3' },
         }}
@@ -112,7 +112,7 @@ function RootLayoutNav() {
           name="tank-detail"
           options={{
             title: 'Tank Detail',
-            headerStyle: { backgroundColor: '#4A4A4A' },
+            headerStyle: { backgroundColor: '#252525' },
             headerTintColor: '#F59E0B',
             headerTitleStyle: { color: '#E6EDF3' },
           }}
