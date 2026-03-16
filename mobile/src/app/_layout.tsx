@@ -34,8 +34,8 @@ const DARK_THEME = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: '#1A1A1A',
-    card: '#2A2A2A',
+    background: '#5A5A5A',
+    card: '#4A4A4A',
     text: '#E6EDF3',
     border: '#30363D',
     primary: '#F59E0B',
@@ -83,7 +83,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1A1A1A', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#5A5A5A', alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color="#F59E0B" size="large" />
       </View>
     );
@@ -97,8 +97,8 @@ function RootLayoutNav() {
     <ThemeProvider value={DARK_THEME}>
       <Stack
         screenOptions={{
-          contentStyle: { backgroundColor: '#1A1A1A' },
-          headerStyle: { backgroundColor: '#2A2A2A' },
+          contentStyle: { backgroundColor: '#5A5A5A' },
+          headerStyle: { backgroundColor: '#4A4A4A' },
           headerTintColor: '#E6EDF3',
           headerTitleStyle: { color: '#E6EDF3' },
         }}
@@ -112,7 +112,7 @@ function RootLayoutNav() {
           name="tank-detail"
           options={{
             title: 'Tank Detail',
-            headerStyle: { backgroundColor: '#2A2A2A' },
+            headerStyle: { backgroundColor: '#4A4A4A' },
             headerTintColor: '#F59E0B',
             headerTitleStyle: { color: '#E6EDF3' },
           }}
@@ -152,12 +152,12 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: '#1A1A1A' }} />;
+    return <View style={{ flex: 1, backgroundColor: '#5A5A5A' }} />;
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#1A1A1A' }}>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#5A5A5A' }}>
         <KeyboardProvider>
           <StatusBar style="light" />
           <AuthGate>

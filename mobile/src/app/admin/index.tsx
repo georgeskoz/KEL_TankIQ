@@ -160,7 +160,7 @@ export default function AdminDashboardScreen() {
       <View style={styles.container}>
         {/* Header */}
         <LinearGradient
-          colors={['#1A0A0A', '#2A2A2A']}
+          colors={['#1A0A0A', '#4A4A4A']}
           style={styles.header}
         >
           <View style={styles.headerLeft}>
@@ -303,11 +303,11 @@ export default function AdminDashboardScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   header: {
     flexDirection: 'row',
@@ -421,10 +421,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   card: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     marginBottom: 24,
     overflow: 'hidden',
   },
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     marginHorizontal: 14,
   },
   userRow: {

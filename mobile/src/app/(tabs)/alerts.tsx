@@ -116,7 +116,7 @@ export default function AlertsScreen() {
       <View style={styles.container}>
         {/* Header */}
         <LinearGradient
-          colors={['#2A2A2A', '#1A1A1A']}
+          colors={['#4A4A4A', '#5A5A5A']}
           style={styles.header}
         >
           <Text style={styles.headerTitle}>Alerts</Text>
@@ -159,11 +159,11 @@ export default function AlertsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   header: {
     flexDirection: 'row',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#3A3A3A',
+    borderBottomColor: '#5A5A5A',
   },
   headerTitle: {
     fontSize: 22,
@@ -212,10 +212,10 @@ const styles = StyleSheet.create({
   alertCard: {
     flexDirection: 'row',
     gap: 12,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     borderLeftWidth: 3,
     padding: 14,
     marginBottom: 8,
@@ -277,9 +277,9 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   emptyCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     borderRadius: 10,
     padding: 32,
     alignItems: 'center',

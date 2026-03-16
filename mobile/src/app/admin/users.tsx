@@ -159,8 +159,8 @@ function AddUserModal({
             </Pressable>
             <Pressable style={[styles.modalConfirmBtn, { backgroundColor: '#F59E0B' }]} onPress={handleAdd} disabled={loading}>
               {loading
-                ? <ActivityIndicator color="#1A1A1A" size="small" />
-                : <Text style={[styles.modalConfirmText, { color: '#1A1A1A' }]}>Create</Text>}
+                ? <ActivityIndicator color="#5A5A5A" size="small" />
+                : <Text style={[styles.modalConfirmText, { color: '#5A5A5A' }]}>Create</Text>}
             </Pressable>
           </View>
         </Pressable>
@@ -439,7 +439,7 @@ export default function AdminUsersScreen() {
           onPress={() => setAddModalVisible(true)}
         >
           <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.fabGradient}>
-            <Plus size={24} color="#1A1A1A" strokeWidth={2.5} />
+            <Plus size={24} color="#5A5A5A" strokeWidth={2.5} />
           </LinearGradient>
         </Pressable>
       </View>
@@ -461,16 +461,16 @@ export default function AdminUsersScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -498,9 +498,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
   },
   filterTabActive: {
     backgroundColor: '#F59E0B18',
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     color: '#F59E0B',
   },
   filterCount: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -539,13 +539,13 @@ const styles = StyleSheet.create({
   },
   listDivider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
   },
   userItemWrap: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     overflow: 'hidden',
     marginBottom: 8,
   },
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: '#3A3A3A',
+    borderTopColor: '#5A5A5A',
   },
   actionBtn: {
     flexDirection: 'row',
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
   modalCancelBtn: {
     flex: 1,
     height: 44,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   addInput: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   },
   roleToggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 8,
     padding: 3,
     gap: 3,

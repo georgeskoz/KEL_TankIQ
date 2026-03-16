@@ -224,7 +224,7 @@ export default function EditTankScreen() {
     return (
       <View style={styles.root}>
         <SafeAreaView edges={['top']} style={styles.safeTop}>
-          <LinearGradient colors={['#2A2A2A', '#1A1A1A']} style={styles.header}>
+          <LinearGradient colors={['#4A4A4A', '#5A5A5A']} style={styles.header}>
             <Pressable
               onPress={() => router.back()}
               style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -249,7 +249,7 @@ export default function EditTankScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeTop}>
-        <LinearGradient colors={['#2A2A2A', '#1A1A1A']} style={styles.header}>
+        <LinearGradient colors={['#4A4A4A', '#5A5A5A']} style={styles.header}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -278,7 +278,7 @@ export default function EditTankScreen() {
           {/* Sensor ID (read-only) */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>SENSOR ID</Text>
-            <View style={[styles.inputWrap, { backgroundColor: '#1A1A1A', borderColor: '#3A3A3A' }]}>
+            <View style={[styles.inputWrap, { backgroundColor: '#5A5A5A', borderColor: '#5A5A5A' }]}>
               <Lock size={16} color="#4B5563" style={{ marginRight: 8 }} />
               <Text style={[styles.input, { color: '#4B5563' }]} numberOfLines={1}>
                 {id ?? '—'}
@@ -314,8 +314,8 @@ export default function EditTankScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: type === t.label ? t.bg : '#2A2A2A',
-                      borderColor: type === t.label ? t.border : '#3A3A3A',
+                      backgroundColor: type === t.label ? t.bg : '#4A4A4A',
+                      borderColor: type === t.label ? t.border : '#5A5A5A',
                     },
                   ]}
                 >
@@ -419,10 +419,10 @@ export default function EditTankScreen() {
           >
             <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.saveBtnGradient}>
               {saving ? (
-                <ActivityIndicator color="#1A1A1A" size="small" />
+                <ActivityIndicator color="#5A5A5A" size="small" />
               ) : (
                 <>
-                  <Save size={18} color="#1A1A1A" strokeWidth={2.5} />
+                  <Save size={18} color="#5A5A5A" strokeWidth={2.5} />
                   <Text style={styles.saveBtnText}>Save Changes</Text>
                 </>
               )}
@@ -467,10 +467,10 @@ export default function EditTankScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   safeTop: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
   },
   header: {
     flexDirection: 'row',
@@ -478,14 +478,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#3A3A3A',
+    borderBottomColor: '#5A5A5A',
   },
   backBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
   },
   headerCenter: {
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -584,10 +584,10 @@ const styles = StyleSheet.create({
   },
   thresholdItem: {
     flex: 1,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     overflow: 'hidden',
   },
   thresholdHeader: {
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#1A1A1A',
+    color: '#5A5A5A',
     letterSpacing: 0.3,
   },
   modalOverlay: {
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteModalCancelBtn: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderWidth: 1,
     borderColor: '#30363D',
   },

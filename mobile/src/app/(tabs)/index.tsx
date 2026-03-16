@@ -207,7 +207,7 @@ function TankCard({
       style={({ pressed }) => [styles.tankCard, pressed && { opacity: 0.85 }]}
     >
       <LinearGradient
-        colors={['#2A2A2A', '#0F1419']}
+        colors={['#4A4A4A', '#0F1419']}
         style={styles.tankCardGradient}
       >
         {/* Left: fill bar */}
@@ -390,7 +390,7 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor="#1A1A1A" />
+      <StatusBar barStyle="light-content" backgroundColor="#5A5A5A" />
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
@@ -464,7 +464,7 @@ export default function DashboardScreen() {
             colors={['#F59E0B', '#D97706']}
             style={styles.fabGradient}
           >
-            <Plus size={24} color="#1A1A1A" strokeWidth={2.5} />
+            <Plus size={24} color="#5A5A5A" strokeWidth={2.5} />
           </LinearGradient>
         </Pressable>
       </View>
@@ -491,11 +491,11 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   header: {
     flexDirection: 'row',
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#3A3A3A',
+    borderBottomColor: '#5A5A5A',
   },
   headerTitle: {
     fontSize: 22,
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
@@ -550,9 +550,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   statCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
   },
   tankCardGradient: {
     flexDirection: 'row',
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
   },
   capacityBarBg: {
     height: 4,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 2,
     overflow: 'visible',
     position: 'relative',
@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   actionSheet: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   },
   actionSheetDivider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     marginVertical: 8,
   },
   actionSheetBtn: {
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
   },
   actionSheetCancelBtn: {
     height: 48,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     color: '#8B949E',
   },
   confirmCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
   confirmCancelBtn: {
     flex: 1,
     height: 44,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',

@@ -250,7 +250,7 @@ export default function SignupScreen() {
               style={styles.submitBtnGradient}
             >
               {loading
-                ? <ActivityIndicator color="#1A1A1A" />
+                ? <ActivityIndicator color="#5A5A5A" />
                 : <Text style={styles.submitBtnText}>Create Account</Text>}
             </LinearGradient>
           </Pressable>
@@ -289,7 +289,7 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   scrollContent: {
     flexGrow: 1,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   card: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   optionalLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
   },
   optionalText: {
     fontSize: 9,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#1A1A1A',
+    color: '#5A5A5A',
     letterSpacing: 0.3,
   },
   signInRow: {
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -483,6 +483,6 @@ const styles = StyleSheet.create({
   modalBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#1A1A1A',
+    color: '#5A5A5A',
   },
 });

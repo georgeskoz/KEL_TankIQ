@@ -4,8 +4,8 @@ export default function AdminLayout() {
   return (
     <Stack
       screenOptions={{
-        contentStyle: { backgroundColor: '#1A1A1A' },
-        headerStyle: { backgroundColor: '#2A2A2A' },
+        contentStyle: { backgroundColor: '#5A5A5A' },
+        headerStyle: { backgroundColor: '#4A4A4A' },
         headerTintColor: '#F59E0B',
         headerTitleStyle: { color: '#E6EDF3' },
       }}
@@ -15,7 +15,7 @@ export default function AdminLayout() {
         name="users"
         options={{
           title: 'Manage Users',
-          headerStyle: { backgroundColor: '#2A2A2A' },
+          headerStyle: { backgroundColor: '#4A4A4A' },
           headerTintColor: '#F59E0B',
           headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },
         }}

@@ -118,7 +118,7 @@ const largeTankStyles = StyleSheet.create({
   },
   bg: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   tick: {
     position: 'absolute',
@@ -365,7 +365,7 @@ export default function TankDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Main visualization */}
-        <LinearGradient colors={['#2A2A2A', '#0F1419']} style={detailStyles.vizCard}>
+        <LinearGradient colors={['#4A4A4A', '#0F1419']} style={detailStyles.vizCard}>
           <LargeTankFill level={tank.level} online={tank.online} />
 
           {/* Status + signal */}
@@ -485,7 +485,7 @@ export default function TankDetailScreen() {
 const detailStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   header: {
     flexDirection: 'row',
@@ -494,14 +494,14 @@ const detailStyles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#3A3A3A',
+    borderBottomColor: '#5A5A5A',
     gap: 12,
   },
   backBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
     borderColor: '#30363D',
     alignItems: 'center',
@@ -529,7 +529,7 @@ const detailStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
     borderColor: '#30363D',
     alignItems: 'center',
@@ -545,7 +545,7 @@ const detailStyles = StyleSheet.create({
   vizCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     padding: 20,
     alignItems: 'center',
     gap: 16,
@@ -603,9 +603,9 @@ const detailStyles = StyleSheet.create({
   statBox: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     borderRadius: 10,
     padding: 12,
     gap: 4,
@@ -640,16 +640,16 @@ const detailStyles = StyleSheet.create({
     letterSpacing: 2,
   },
   card: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     marginBottom: 12,
     overflow: 'hidden',
   },
   divider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     marginHorizontal: 14,
   },
   thresholdRow: {

@@ -244,7 +244,7 @@ export default function EditProfileScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeTop}>
-        <LinearGradient colors={['#2A2A2A', '#1A1A1A']} style={styles.header}>
+        <LinearGradient colors={['#4A4A4A', '#5A5A5A']} style={styles.header}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -313,7 +313,7 @@ export default function EditProfileScreen() {
           >
             <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.saveBtnGradient}>
               {savingProfile ? (
-                <ActivityIndicator color="#1A1A1A" size="small" />
+                <ActivityIndicator color="#5A5A5A" size="small" />
               ) : (
                 <Text style={styles.saveBtnText}>Save Profile</Text>
               )}
@@ -368,7 +368,7 @@ export default function EditProfileScreen() {
               savingPassword && { opacity: 0.7 },
             ]}
           >
-            <View style={[styles.saveBtnGradient, { backgroundColor: '#3A3A3A' }]}>
+            <View style={[styles.saveBtnGradient, { backgroundColor: '#5A5A5A' }]}>
               {savingPassword ? (
                 <ActivityIndicator color="#E6EDF3" size="small" />
               ) : (
@@ -395,16 +395,16 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
     alignItems: 'center',
     justifyContent: 'center',
   },
   safeTop: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
   },
   header: {
     flexDirection: 'row',
@@ -412,14 +412,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#3A3A3A',
+    borderBottomColor: '#5A5A5A',
   },
   backBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 10,
   },
   headerCenter: {
@@ -454,16 +454,16 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   card: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: '#5A5A5A',
     overflow: 'hidden',
     marginBottom: 14,
   },
   cardDivider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: '#5A5A5A',
     marginHorizontal: 14,
   },
   fieldWrap: {
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#5A5A5A',
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#1A1A1A',
+    color: '#5A5A5A',
     letterSpacing: 0.3,
   },
   modalOverlay: {
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#4A4A4A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
