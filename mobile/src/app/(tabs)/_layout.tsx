@@ -14,7 +14,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarShowLabel: false,
         tabBarStyle: {
-          backgroundColor: '#161B22',
+          backgroundColor: '#2A2A2A',
           borderTopColor: '#30363D',
           borderTopWidth: 1,
           height: 60,
@@ -33,7 +33,7 @@ export default function TabLayout() {
             <Database size={size} color={color} />
           ),
           headerShown: role === 'admin',
-          headerStyle: { backgroundColor: '#161B22' },
+          headerStyle: { backgroundColor: '#2A2A2A' },
           headerTintColor: '#F59E0B',
           headerTitle: 'All Tanks',
           headerTitleStyle: { color: '#E6EDF3', fontFamily: 'IBMPlexMono_700Bold' },

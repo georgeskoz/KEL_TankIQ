@@ -152,7 +152,7 @@ export default function LoginScreen() {
               style={styles.signInBtnGradient}
             >
               {loading
-                ? <ActivityIndicator color="#0D1117" />
+                ? <ActivityIndicator color="#1A1A1A" />
                 : <Text style={styles.signInBtnText}>Sign In</Text>}
             </LinearGradient>
           </Pressable>
@@ -225,7 +225,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
   },
   scrollContent: {
     flexGrow: 1,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   signInBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#0D1117',
+    color: '#1A1A1A',
     letterSpacing: 0.3,
   },
   createAccountRow: {
@@ -365,10 +365,10 @@ const styles = StyleSheet.create({
   },
   demoCard: {
     width: '100%',
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#21262D',
+    borderColor: '#3A3A3A',
     overflow: 'hidden',
   },
   demoRow: {
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   demoDivider: {
     height: 1,
-    backgroundColor: '#21262D',
+    backgroundColor: '#3A3A3A',
     marginHorizontal: 12,
   },
   demoRoleBadge: {
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -454,6 +454,6 @@ const styles = StyleSheet.create({
   modalBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#0D1117',
+    color: '#1A1A1A',
   },
 });

@@ -180,7 +180,7 @@ export default function InstallDeviceScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeTop}>
-        <LinearGradient colors={['#161B22', '#0D1117']} style={styles.header}>
+        <LinearGradient colors={['#2A2A2A', '#1A1A1A']} style={styles.header}>
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.6 }]}
@@ -251,8 +251,8 @@ export default function InstallDeviceScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: type === t.label ? t.bg : '#161B22',
-                      borderColor: type === t.label ? t.border : '#21262D',
+                      backgroundColor: type === t.label ? t.bg : '#2A2A2A',
+                      borderColor: type === t.label ? t.border : '#3A3A3A',
                     },
                   ]}
                 >
@@ -375,10 +375,10 @@ export default function InstallDeviceScreen() {
           >
             <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.saveBtnGradient}>
               {saving ? (
-                <ActivityIndicator color="#0D1117" size="small" />
+                <ActivityIndicator color="#1A1A1A" size="small" />
               ) : (
                 <>
-                  <Save size={18} color="#0D1117" strokeWidth={2.5} />
+                  <Save size={18} color="#1A1A1A" strokeWidth={2.5} />
                   <Text style={styles.saveBtnText}>Install Device</Text>
                 </>
               )}
@@ -403,10 +403,10 @@ export default function InstallDeviceScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
   },
   safeTop: {
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
   },
   header: {
     flexDirection: 'row',
@@ -414,14 +414,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#21262D',
+    borderBottomColor: '#3A3A3A',
   },
   backBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#21262D',
+    backgroundColor: '#3A3A3A',
     borderRadius: 10,
   },
   headerCenter: {
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#30363D',
@@ -530,10 +530,10 @@ const styles = StyleSheet.create({
   },
   thresholdItem: {
     flex: 1,
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#21262D',
+    borderColor: '#3A3A3A',
     overflow: 'hidden',
   },
   thresholdHeader: {
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#0D1117',
+    color: '#1A1A1A',
     letterSpacing: 0.3,
   },
   modalOverlay: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#30363D',

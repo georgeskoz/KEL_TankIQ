@@ -108,7 +108,7 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.container}>
         <LinearGradient
-          colors={['#161B22', '#0D1117']}
+          colors={['#2A2A2A', '#1A1A1A']}
           style={styles.header}
         >
           <Text style={styles.headerTitle}>Settings</Text>
@@ -315,18 +315,18 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
   },
   header: {
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#21262D',
+    borderBottomColor: '#3A3A3A',
   },
   headerTitle: {
     fontSize: 22,
@@ -351,10 +351,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#161B22',
+    backgroundColor: '#2A2A2A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#21262D',
+    borderColor: '#3A3A3A',
     marginBottom: 16,
     overflow: 'hidden',
   },
@@ -461,12 +461,12 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#21262D',
+    backgroundColor: '#3A3A3A',
     marginHorizontal: 14,
   },
   segmentRow: {
     flexDirection: 'row',
-    backgroundColor: '#0D1117',
+    backgroundColor: '#1A1A1A',
     borderRadius: 8,
     padding: 2,
     gap: 2,
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     color: '#6B7280',
   },
   segmentTextActive: {
-    color: '#0D1117',
+    color: '#1A1A1A',
   },
   aboutSection: {
     padding: 16,
