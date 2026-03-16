@@ -83,6 +83,7 @@ export default function LoginScreen() {
             style={styles.logoImage}
             resizeMode="contain"
           />
+          <Text style={styles.appName}><Text style={styles.appNameAccent}>KEL</Text> Smart</Text>
         </View>
 
         {/* Card */}
@@ -241,6 +242,16 @@ const styles = StyleSheet.create({
     width: 220,
     height: 110,
     marginBottom: 8,
+  },
+  appName: {
+    fontSize: 28,
+    fontFamily: 'IBMPlexMono_700Bold',
+    color: '#E6EDF3',
+    letterSpacing: 2,
+    marginTop: 4,
+  },
+  appNameAccent: {
+    color: '#F59E0B',
   },
   logoSubtitle: {
     fontSize: 10,

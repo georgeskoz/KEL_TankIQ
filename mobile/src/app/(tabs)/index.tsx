@@ -395,7 +395,7 @@ export default function DashboardScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.headerTitle}>K E L</Text>
+            <Text style={styles.headerTitle}><Text style={styles.headerTitleAccent}>KEL</Text> Smart</Text>
             {firstName ? (
               <Text style={styles.headerSubtitle}>
                 {isAdmin ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
@@ -512,6 +512,9 @@ const styles = StyleSheet.create({
     fontFamily: 'IBMPlexMono_700Bold',
     color: '#E6EDF3',
     letterSpacing: 1,
+  },
+  headerTitleAccent: {
+    color: '#F59E0B',
   },
   headerSubtitle: {
     fontSize: 11,

@@ -279,7 +279,7 @@ export default function SettingsScreen() {
             />
             <View style={styles.divider} />
             <View style={styles.aboutSection}>
-              <Text style={styles.aboutTitle}>K E L</Text>
+              <Text style={styles.aboutTitle}><Text style={styles.aboutTitleAccent}>KEL</Text> Smart</Text>
               <Text style={styles.aboutSubtitle}>Professional Tank Monitoring System</Text>
               <Text style={styles.aboutBody}>
                 Real-time IoT monitoring for ESP32 ultrasonic sensors. Monitor water, diesel, oil, and fuel tanks from anywhere.
@@ -496,6 +496,9 @@ const styles = StyleSheet.create({
     fontFamily: 'IBMPlexMono_700Bold',
     color: '#F59E0B',
     letterSpacing: 1,
+  },
+  aboutTitleAccent: {
+    color: '#F59E0B',
   },
   aboutSubtitle: {
     fontSize: 12,
