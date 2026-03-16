@@ -217,7 +217,7 @@ export default function AddTankScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>CAPACITY</Text>
             <View style={styles.inputWrap}>
-              <Droplets size={16} color="#4B5563" style={{ marginRight: 8 }} />
+              <Droplets size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
               <TextInput
                 testID="capacity-input"
                 style={[styles.input, { flex: 1 }]}
@@ -236,7 +236,7 @@ export default function AddTankScreen() {
             <Text style={styles.sectionLabel}>SENSOR ID</Text>
             <Text style={styles.sectionHint}>Must match the TANK_ID in your ESP32 firmware</Text>
             <View style={styles.inputWrap}>
-              <Smartphone size={16} color="#4B5563" style={{ marginRight: 8 }} />
+              <Smartphone size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
               <TextInput
                 testID="sensor-id-input"
                 style={[styles.input, { flex: 1, fontFamily: 'IBMPlexMono_400Regular' }]}
@@ -323,10 +323,10 @@ export default function AddTankScreen() {
           >
             <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.saveBtnGradient}>
               {saving ? (
-                <ActivityIndicator color="#5A5A5A" size="small" />
+                <ActivityIndicator color="#1A1A1A" size="small" />
               ) : (
                 <>
-                  <Save size={18} color="#5A5A5A" strokeWidth={2.5} />
+                  <Save size={18} color="#1A1A1A" strokeWidth={2.5} />
                   <Text style={styles.saveBtnText}>Save Tank</Text>
                 </>
               )}
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'IBMPlexMono_700Bold',
     color: '#FFFFFF',
     letterSpacing: 2,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   sectionHint: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: '#4B5563',
+    color: '#FFFFFF',
     marginBottom: 8,
     marginTop: -4,
   },
@@ -430,8 +430,8 @@ const styles = StyleSheet.create({
   },
   inputUnit: {
     fontSize: 13,
-    fontFamily: 'IBMPlexMono_400Regular',
-    color: '#4B5563',
+    fontFamily: 'IBMPlexMono_700Bold',
+    color: '#FFFFFF',
     marginLeft: 8,
   },
   chipRow: {
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: '#5A5A5A',
+    color: '#1A1A1A',
     letterSpacing: 0.3,
   },
   modalOverlay: {
