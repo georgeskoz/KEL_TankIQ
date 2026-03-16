@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Switch,
   Pressable,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +21,9 @@ import {
   LogOut,
   Shield,
   UserPen,
+  HeadphonesIcon,
+  Mail,
+  Phone,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { isFirebaseConfigured, subscribeSensors, signOut } from '@/lib/firebase';
@@ -286,6 +290,26 @@ export default function SettingsScreen() {
               </Text>
               <Text style={styles.aboutFooter}>© 2025 KEL Industrial Systems</Text>
             </View>
+          </View>
+
+          {/* Support */}
+          <SectionHeader title="SUPPORT" />
+          <View style={styles.card}>
+            <SettingRow
+              icon={<Mail size={16} color="#F59E0B" />}
+              label="Email Support"
+              onPress={() => Linking.openURL('mailto:support@kel-es.com?subject=KEL Smart App Support')}
+            >
+              <ChevronRight size={16} color="#FFFFFF" />
+            </SettingRow>
+            <View style={styles.divider} />
+            <SettingRow
+              icon={<Phone size={16} color="#F59E0B" />}
+              label="Call Support"
+              onPress={() => Linking.openURL('tel:+1234567890')}
+            >
+              <ChevronRight size={16} color="#FFFFFF" />
+            </SettingRow>
           </View>
 
           {/* Danger zone */}

@@ -13,9 +13,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
+import { Eye, EyeOff, Lock, Mail, Headphones } from 'lucide-react-native';
 import { signIn, isFirebaseConfigured } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { Linking } from 'react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -196,6 +197,15 @@ export default function LoginScreen() {
             </Text>
           )}
         </View>
+        {/* Support */}
+        <Pressable
+          style={({ pressed }) => [styles.supportBtn, pressed && { opacity: 0.75 }]}
+          onPress={() => Linking.openURL('mailto:support@kel-es.com?subject=KEL Smart App Support')}
+        >
+          <Headphones size={15} color="#F59E0B" />
+          <Text style={styles.supportText}>Need help? Contact Support</Text>
+        </Pressable>
+
       </ScrollView>
 
       {/* Error Modal */}
@@ -455,5 +465,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     color: '#0D1117',
+  },
+  supportBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 16,
+    marginTop: 8,
+  },
+  supportText: {
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#F59E0B',
   },
 });
