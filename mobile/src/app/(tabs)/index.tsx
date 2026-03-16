@@ -395,7 +395,7 @@ export default function DashboardScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.headerTitle}>KEL TankIQ</Text>
+            <Text style={styles.headerTitle}>K E L</Text>
             {firstName ? (
               <Text style={styles.headerSubtitle}>
                 {isAdmin ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
