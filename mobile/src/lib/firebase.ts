@@ -1,5 +1,5 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { getDatabase, ref, onValue, off, Database } from 'firebase/database';
+import { getDatabase, ref, onValue, off, get, set, update, remove, Database } from 'firebase/database';
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -18,17 +18,6 @@ const { initializeAuth, getReactNativePersistence } = require('firebase/auth') a
   initializeAuth: (app: import('firebase/app').FirebaseApp, opts: { persistence: unknown }) => Auth;
   getReactNativePersistence: (storage: unknown) => unknown;
 };
-import {
-  getFirestore as initFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  collection,
-  getDocs,
-  deleteDoc,
-  Firestore,
-} from 'firebase/firestore';
 import { Tank, TankAlert, TankType } from './tankData';
 import { UserProfile } from './state/authStore';
 
@@ -55,7 +44,6 @@ export function isFirebaseConfigured(): boolean {
 let app: FirebaseApp | null = null;
 let db: Database | null = null;
 let auth: Auth | null = null;
-let firestore: Firestore | null = null;
 
 function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
@@ -104,20 +92,6 @@ export function getFirebaseAuth(): Auth | null {
     return auth;
   } catch (e) {
     console.warn('[Firebase] Auth init failed:', e);
-    return null;
-  }
-}
-
-export function getFirestoreDB(): Firestore | null {
-  if (!isFirebaseConfigured()) return null;
-  if (firestore) return firestore;
-  try {
-    const firebaseApp = getFirebaseApp();
-    if (!firebaseApp) return null;
-    firestore = initFirestore(firebaseApp);
-    return firestore;
-  } catch (e) {
-    console.warn('[Firebase] Firestore init failed:', e);
     return null;
   }
 }
@@ -223,12 +197,12 @@ export function subscribeToAuthState(
 
 export async function getUserProfile(uid: string): Promise<UserProfile | null> {
   try {
-    const fs = getFirestoreDB();
-    if (!fs) return null;
-    const docRef = doc(fs, 'users', uid);
-    const snap = await getDoc(docRef);
+    const database = getFirebaseDB();
+    if (!database) return null;
+    const userRef = ref(database, `users/${uid}`);
+    const snap = await get(userRef);
     if (!snap.exists()) return null;
-    const data = snap.data();
+    const data = snap.val();
     return {
       uid,
       email: data.email ?? '',
@@ -248,10 +222,10 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
 
 async function saveUserProfile(profile: UserProfile): Promise<void> {
   try {
-    const fs = getFirestoreDB();
-    if (!fs) return;
-    const docRef = doc(fs, 'users', profile.uid);
-    await setDoc(docRef, {
+    const database = getFirebaseDB();
+    if (!database) return;
+    const userRef = ref(database, `users/${profile.uid}`);
+    await set(userRef, {
       ...profile,
       createdAt: profile.createdAt ?? Date.now(),
     });
@@ -265,10 +239,10 @@ export async function updateUserProfile(
   data: Partial<UserProfile>
 ): Promise<void> {
   try {
-    const fs = getFirestoreDB();
-    if (!fs) return;
-    const docRef = doc(fs, 'users', uid);
-    await updateDoc(docRef, data as any);
+    const database = getFirebaseDB();
+    if (!database) return;
+    const userRef = ref(database, `users/${uid}`);
+    await update(userRef, data as any);
   } catch (e) {
     console.warn('[Firebase] updateUserProfile failed:', e);
     throw e;
@@ -279,24 +253,23 @@ export async function updateUserProfile(
 
 export async function getAllUsers(): Promise<UserProfile[]> {
   try {
-    const fs = getFirestoreDB();
-    if (!fs) return [];
-    const colRef = collection(fs, 'users');
-    const snap = await getDocs(colRef);
-    return snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        uid: d.id,
-        email: data.email ?? '',
-        displayName: data.displayName ?? '',
-        role: data.role ?? 'user',
-        photoURL: data.photoURL,
-        company: data.company,
-        phone: data.phone,
-        createdAt: data.createdAt,
-        subscription: data.subscription,
-      } as UserProfile;
-    });
+    const database = getFirebaseDB();
+    if (!database) return [];
+    const usersRef = ref(database, 'users');
+    const snap = await get(usersRef);
+    if (!snap.exists()) return [];
+    const val = snap.val();
+    return Object.entries(val).map(([uid, data]: [string, any]) => ({
+      uid,
+      email: (data as any).email ?? '',
+      displayName: (data as any).displayName ?? '',
+      role: (data as any).role ?? 'user',
+      photoURL: (data as any).photoURL,
+      company: (data as any).company,
+      phone: (data as any).phone,
+      createdAt: (data as any).createdAt,
+      subscription: (data as any).subscription,
+    } as UserProfile));
   } catch (e) {
     console.warn('[Firebase] getAllUsers failed:', e);
     return [];
@@ -329,17 +302,17 @@ export async function updateUserRole(
   uid: string,
   role: 'user' | 'admin'
 ): Promise<void> {
-  const fs = getFirestoreDB();
-  if (!fs) throw new Error('Firebase not configured');
-  const docRef = doc(fs, 'users', uid);
-  await updateDoc(docRef, { role });
+  const database = getFirebaseDB();
+  if (!database) throw new Error('Firebase not configured');
+  const userRef = ref(database, `users/${uid}`);
+  await update(userRef, { role });
 }
 
 export async function deleteUser(uid: string): Promise<void> {
-  const fs = getFirestoreDB();
-  if (!fs) throw new Error('Firebase not configured');
-  const docRef = doc(fs, 'users', uid);
-  await deleteDoc(docRef);
+  const database = getFirebaseDB();
+  if (!database) throw new Error('Firebase not configured');
+  const userRef = ref(database, `users/${uid}`);
+  await remove(userRef);
 }
 
 export async function createUser(
