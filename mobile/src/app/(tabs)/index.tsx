@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { Plus, Wifi, WifiOff, Trash2, Eye, MoreVertical, Edit3 } from 'lucide-react-native';
+import { Plus, Wifi, WifiOff, Archive, Eye, MoreVertical, Edit3 } from 'lucide-react-native';
 import {
   MOCK_TANKS,
   MOCK_ALERTS,
@@ -35,7 +35,7 @@ import {
   getFirebaseDB,
 } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
-import { ref, remove } from 'firebase/database';
+import { ref, update as fbUpdate } from 'firebase/database';
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
@@ -122,10 +122,10 @@ function TankActionModal({
             style={({ pressed }) => [styles.actionSheetBtn, pressed && { opacity: 0.7 }]}
             onPress={onDelete}
           >
-            <View style={[styles.actionSheetBtnIcon, { backgroundColor: '#EF444418' }]}>
-              <Trash2 size={18} color="#EF4444" />
+            <View style={[styles.actionSheetBtnIcon, { backgroundColor: '#F59E0B18' }]}>
+              <Archive size={18} color="#F59E0B" />
             </View>
-            <Text style={[styles.actionSheetBtnText, { color: '#EF4444' }]}>Delete Tank</Text>
+            <Text style={[styles.actionSheetBtnText, { color: '#F59E0B' }]}>Archive Tank</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.actionSheetCancelBtn, pressed && { opacity: 0.7 }]}
@@ -156,20 +156,20 @@ function DeleteConfirmModal({
       <Pressable style={styles.modalOverlay} onPress={onCancel}>
         <View style={styles.confirmCard}>
           <View style={styles.confirmIconWrap}>
-            <Trash2 size={24} color="#EF4444" />
+            <Archive size={24} color="#F59E0B" />
           </View>
-          <Text style={styles.confirmTitle}>Delete Tank</Text>
+          <Text style={styles.confirmTitle}>Archive Tank</Text>
           <Text style={styles.confirmMessage}>
-            Are you sure you want to delete{' '}
+            Are you sure you want to archive{' '}
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' }}>{tank.name}</Text>
-            {'? This will remove it from Firebase and cannot be undone.'}
+            {'? It will be hidden from your dashboard but can be reactivated later.'}
           </Text>
           <View style={styles.confirmBtnRow}>
             <Pressable style={styles.confirmCancelBtn} onPress={onCancel}>
               <Text style={styles.confirmCancelText}>Cancel</Text>
             </Pressable>
             <Pressable style={styles.confirmDeleteBtn} onPress={onConfirm}>
-              <Text style={styles.confirmDeleteText}>Delete</Text>
+              <Text style={styles.confirmDeleteText}>Archive</Text>
             </Pressable>
           </View>
         </View>
@@ -368,16 +368,15 @@ export default function DashboardScreen() {
   async function handleConfirmDelete() {
     if (!actionTank) return;
     setDeleteModalVisible(false);
-    const db = getFirebaseDB();
-    if (db) {
+    const database = getFirebaseDB();
+    if (database) {
       try {
-        await remove(ref(db, `sensors/${actionTank.id}`));
+        await fbUpdate(ref(database, `sensors/${actionTank.id}`), { hidden: true });
         setTanks((prev) => prev.filter((t) => t.id !== actionTank.id));
       } catch (e) {
-        console.warn('[Dashboard] Delete failed:', e);
+        console.warn('[Dashboard] Archive failed:', e);
       }
     } else {
-      // If not Firebase, just remove from local state (mock mode)
       setTanks((prev) => prev.filter((t) => t.id !== actionTank.id));
     }
     setActionTank(null);
@@ -822,7 +821,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#EF444422',
+    backgroundColor: '#F59E0B22',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -861,7 +860,7 @@ const styles = StyleSheet.create({
   confirmDeleteBtn: {
     flex: 1,
     height: 44,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#F59E0B',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -869,6 +868,6 @@ const styles = StyleSheet.create({
   confirmDeleteText: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: '#fff',
+    color: '#1a1a1a',
   },
 });

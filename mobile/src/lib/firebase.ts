@@ -368,7 +368,9 @@ export function subscribeUserTanks(
         onData([]);
         return;
       }
-      const all = Object.entries(val).map(([id, raw]) => parseSensor(id, raw));
+      const all = Object.entries(val)
+        .filter(([, raw]: [string, any]) => !raw.hidden)
+        .map(([id, raw]) => parseSensor(id, raw));
       if (isAdmin) {
         onData(all);
       } else {
@@ -493,7 +495,9 @@ export function subscribeSensors(
       onData([]);
       return;
     }
-    const tanks = Object.entries(val).map(([id, raw]) => parseSensor(id, raw));
+    const tanks = Object.entries(val)
+      .filter(([, raw]: [string, any]) => !raw.hidden)
+      .map(([id, raw]) => parseSensor(id, raw));
     onData(tanks);
   }, (err) => {
     console.warn('[Firebase] Sensors error:', err);
