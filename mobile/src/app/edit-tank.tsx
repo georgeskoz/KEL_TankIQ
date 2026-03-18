@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   sectionHint: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: '#4B5563',
+    color: '#FFFFFF',
     marginBottom: 8,
     marginTop: -4,
   },
