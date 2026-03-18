@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, Save, Smartphone, Droplets, AlertTriangle } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { ref, set } from 'firebase/database';
+import { ref, update } from 'firebase/database';
 import { getFirebaseDB, getFirebaseAuth } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
 
@@ -113,18 +113,14 @@ export default function AddTankScreen() {
     setSaving(true);
     try {
       const sensorRef = ref(db, `sensors/${sensorId.trim()}`);
-      await set(sensorRef, {
+      await update(sensorRef, {
         name: name.trim(),
         type,
         capacity: capacityNum,
-        level: 0,
-        status: 'offline',
-        signal: 0,
         lowAlert: lowNum,
         highAlert: highNum,
         criticalAlert: critNum,
         userId: user?.uid ?? '',
-        timestamp: Date.now(),
       });
       showModal('Tank Added', `"${name.trim()}" has been added successfully. It will appear online once the sensor connects.`, false);
     } catch (e: any) {
