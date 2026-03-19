@@ -29,7 +29,7 @@ import Animated, {
   useDerivedValue,
 } from 'react-native-reanimated';
 import { ref, onValue, off } from 'firebase/database';
-import { getFirebaseDB, isFirebaseConfigured } from '@/lib/firebase';
+import { getFirebaseDB, isFirebaseConfigured, subscribeHistory } from '@/lib/firebase';
 import {
   MOCK_TANKS,
   Tank,
@@ -169,55 +169,238 @@ const largeTankStyles = StyleSheet.create({
   },
 });
 
-// Simple bar chart for mock history
-function HistoryChart({ data }: { data: number[] }) {
-  const max = Math.max(...data, 1);
+function LevelHistoryChart({
+  points,
+  lowAlert,
+  highAlert,
+}: {
+  points: { level: number; timestamp: Date }[];
+  lowAlert: number;
+  highAlert: number;
+}) {
+  const CHART_HEIGHT = 140;
+  const BAR_COUNT = 10;
+
+  // Take last BAR_COUNT points, most recent on the right
+  const displayPoints = points.slice(-BAR_COUNT);
+
+  if (displayPoints.length === 0) {
+    return (
+      <View style={historyStyles.empty}>
+        <Activity size={28} color="#30363D" />
+        <Text style={historyStyles.emptyTitle}>No History Yet</Text>
+        <Text style={historyStyles.emptySubtitle}>
+          Data will appear here once your ESP32 starts sending readings
+        </Text>
+      </View>
+    );
+  }
+
+  const getBarColor = (level: number) => {
+    if (level <= lowAlert * 0.6) return '#EF4444';
+    if (level <= lowAlert) return '#F59E0B';
+    if (level >= highAlert) return '#3B82F6';
+    return '#10B981';
+  };
+
+  const formatTime = (date: Date) => {
+    const diff = Math.floor((Date.now() - date.getTime()) / 60000);
+    if (diff < 1) return 'now';
+    if (diff < 60) return `${diff}m`;
+    return `${Math.floor(diff / 60)}h`;
+  };
+
+  const lowAlertY = ((100 - lowAlert) / 100) * CHART_HEIGHT;
+
   return (
-    <View style={chartStyles.container}>
-      {data.map((v, i) => (
-        <View key={i} style={chartStyles.barWrap}>
+    <View style={historyStyles.wrapper}>
+      {/* Y-axis labels */}
+      <View style={historyStyles.yAxis}>
+        {[100, 75, 50, 25, 0].map((v) => (
+          <Text key={v} style={historyStyles.yLabel}>{v}%</Text>
+        ))}
+      </View>
+
+      {/* Chart area */}
+      <View style={[historyStyles.chartArea, { height: CHART_HEIGHT }]}>
+        {/* Background grid lines */}
+        {[0, 25, 50, 75, 100].map((v) => (
           <View
+            key={v}
             style={[
-              chartStyles.bar,
-              {
-                height: `${(v / max) * 100}%`,
-                backgroundColor: v <= 15 ? '#EF4444' : v <= 25 ? '#F59E0B' : '#10B981',
-              },
+              historyStyles.gridLine,
+              { top: ((100 - v) / 100) * CHART_HEIGHT },
             ]}
           />
-          <Text style={chartStyles.barLabel}>{i === 0 ? 'now' : `-${i}h`}</Text>
+        ))}
+
+        {/* Low alert threshold line */}
+        <View
+          style={[
+            historyStyles.thresholdLine,
+            {
+              top: lowAlertY,
+              borderColor: '#F59E0B',
+            },
+          ]}
+        >
+          <View style={[historyStyles.thresholdBadge, { backgroundColor: '#F59E0B22', borderColor: '#F59E0B44' }]}>
+            <Text style={[historyStyles.thresholdBadgeText, { color: '#F59E0B' }]}>LOW</Text>
+          </View>
         </View>
-      ))}
+
+        {/* Bars */}
+        <View style={historyStyles.barsRow}>
+          {displayPoints.map((pt, i) => {
+            const barH = Math.max(3, (pt.level / 100) * CHART_HEIGHT);
+            const color = getBarColor(pt.level);
+            const isLatest = i === displayPoints.length - 1;
+            return (
+              <View key={i} style={historyStyles.barCol}>
+                <Text style={[historyStyles.barValue, { color }]}>
+                  {pt.level}%
+                </Text>
+                <View style={historyStyles.barTrack}>
+                  <View
+                    style={[
+                      historyStyles.barFill,
+                      {
+                        height: barH,
+                        backgroundColor: color,
+                        opacity: isLatest ? 1 : 0.65,
+                        borderWidth: isLatest ? 1 : 0,
+                        borderColor: color,
+                        shadowColor: isLatest ? color : 'transparent',
+                        shadowOffset: { width: 0, height: 0 },
+                        shadowOpacity: isLatest ? 0.8 : 0,
+                        shadowRadius: 6,
+                        elevation: isLatest ? 4 : 0,
+                      },
+                    ]}
+                  />
+                </View>
+                <Text style={[historyStyles.timeLabel, isLatest && { color: '#FFFFFF', fontFamily: 'IBMPlexMono_700Bold' }]}>
+                  {isLatest ? 'now' : formatTime(pt.timestamp)}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
 
-const chartStyles = StyleSheet.create({
-  container: {
+const historyStyles = StyleSheet.create({
+  wrapper: {
+    flexDirection: 'row',
+    paddingTop: 8,
+    paddingBottom: 4,
+    gap: 6,
+  },
+  yAxis: {
+    width: 30,
+    justifyContent: 'space-between',
+    paddingBottom: 20,
+    paddingTop: 16,
+  },
+  yLabel: {
+    fontSize: 8,
+    fontFamily: 'IBMPlexMono_400Regular',
+    color: '#4B5563',
+    textAlign: 'right',
+  },
+  chartArea: {
+    flex: 1,
+    position: 'relative',
+  },
+  gridLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: '#30363D',
+    opacity: 0.5,
+  },
+  thresholdLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
+    zIndex: 2,
+  },
+  thresholdBadge: {
+    position: 'absolute',
+    right: 0,
+    top: -9,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3,
+    borderWidth: 1,
+  },
+  thresholdBadgeText: {
+    fontSize: 7,
+    fontFamily: 'IBMPlexMono_700Bold',
+    letterSpacing: 0.5,
+  },
+  barsRow: {
+    position: 'absolute',
+    bottom: 20,
+    left: 0,
+    right: 0,
+    top: 0,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    height: 80,
     gap: 4,
-    paddingBottom: 20,
   },
-  barWrap: {
+  barCol: {
     flex: 1,
-    height: '100%',
     alignItems: 'center',
     justifyContent: 'flex-end',
+    height: '100%',
   },
-  bar: {
+  barValue: {
+    fontSize: 7,
+    fontFamily: 'IBMPlexMono_700Bold',
+    marginBottom: 2,
+  },
+  barTrack: {
+    flex: 1,
     width: '100%',
-    borderRadius: 3,
+    justifyContent: 'flex-end',
+  },
+  barFill: {
+    width: '100%',
+    borderRadius: 4,
     minHeight: 3,
   },
-  barLabel: {
+  timeLabel: {
     fontSize: 8,
     fontFamily: 'IBMPlexMono_400Regular',
     color: '#4B5563',
     marginTop: 4,
     position: 'absolute',
-    bottom: 0,
+    bottom: -18,
+  },
+  empty: {
+    alignItems: 'center',
+    paddingVertical: 32,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+  },
+  emptySubtitle: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#4B5563',
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: 16,
   },
 });
 
@@ -248,6 +431,15 @@ export default function TankDetailScreen() {
   const router = useRouter();
 
   const [tank, setTank] = useState<Tank | null>(null);
+  const [historyPoints, setHistoryPoints] = useState<{ level: number; timestamp: Date }[]>([]);
+
+  useEffect(() => {
+    if (!id || !isFirebaseConfigured()) return;
+    const unsub = subscribeHistory(id, (points: { level: number; timestamp: Date }[]) => {
+      setHistoryPoints(points);
+    });
+    return unsub;
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -327,11 +519,6 @@ export default function TankDetailScreen() {
   const signalBars = getSignalBars(tank.signalStrength);
   const volume = formatVolume(tank.level, tank.capacity);
   const relTime = formatRelativeTime(tank.lastUpdated);
-
-  // Mock history data (last 8 hours)
-  const historyData = [tank.level, tank.level + 3, tank.level - 2, tank.level + 5, tank.level - 4, tank.level + 8, tank.level - 6, tank.level + 2].map(
-    (v) => Math.max(0, Math.min(100, v))
-  );
 
   return (
     <SafeAreaView style={detailStyles.safeArea} edges={['top']}>
@@ -470,10 +657,17 @@ export default function TankDetailScreen() {
         {/* History chart */}
         <View style={detailStyles.sectionHeader}>
           <Activity size={14} color="#FFFFFF" />
-          <Text style={detailStyles.sectionTitle}>LEVEL HISTORY (8H)</Text>
+          <Text style={detailStyles.sectionTitle}>LEVEL HISTORY</Text>
+          <Text style={{ fontSize: 10, fontFamily: 'IBMPlexMono_400Regular', color: '#4B5563', marginLeft: 'auto' }}>
+            last {historyPoints.length} readings
+          </Text>
         </View>
-        <View style={detailStyles.card}>
-          <HistoryChart data={historyData} />
+        <View style={[detailStyles.card, { padding: 12 }]}>
+          <LevelHistoryChart
+            points={historyPoints}
+            lowAlert={tank.lowAlert}
+            highAlert={tank.highAlert}
+          />
         </View>
 
         <View style={{ height: 40 }} />
