@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowLeft, Save, Droplets, AlertTriangle, Lock, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, Save, Droplets, AlertTriangle, Lock, Archive } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ref, get, update, remove } from 'firebase/database';
+import { ref, get, update } from 'firebase/database';
 import { getFirebaseDB } from '@/lib/firebase';
 
 type TankType = 'Water' | 'Diesel' | 'Oil' | 'Gasoline' | 'Other';
@@ -75,12 +75,12 @@ function DeleteConfirmModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.modalOverlay} onPress={onCancel}>
         <View style={styles.modalCard}>
-          <View style={[styles.modalIconWrap, { backgroundColor: '#EF444422' }]}>
-            <Trash2 size={24} color="#EF4444" />
+          <View style={[styles.modalIconWrap, { backgroundColor: '#F59E0B22' }]}>
+            <Archive size={24} color="#F59E0B" />
           </View>
-          <Text style={styles.modalTitle}>Delete Tank?</Text>
+          <Text style={styles.modalTitle}>Archive Tank?</Text>
           <Text style={styles.modalMessage}>
-            This will permanently remove the tank from Firebase. This cannot be undone.
+            The tank will be hidden from your dashboard but can be reactivated later.
           </Text>
           <View style={styles.deleteModalBtnRow}>
             <Pressable
@@ -213,10 +213,10 @@ export default function EditTankScreen() {
       return;
     }
     try {
-      await remove(ref(db, 'sensors/' + id));
+      await update(ref(db, 'sensors/' + id), { hidden: true, userId: null });
       router.back();
     } catch (e: any) {
-      showModal('Delete Failed', e?.message ?? 'Failed to delete tank. Please try again.', true);
+      showModal('Archive Failed', e?.message ?? 'Failed to archive tank. Please try again.', true);
     }
   }
 
@@ -436,7 +436,7 @@ export default function EditTankScreen() {
             style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.85 }]}
           >
             <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.deleteBtnGradient}>
-              <Trash2 size={18} color="#fff" strokeWidth={2.5} />
+              <Archive size={18} color="#fff" strokeWidth={2.5} />
               <Text style={styles.deleteBtnText}>Delete Tank</Text>
             </LinearGradient>
           </Pressable>
