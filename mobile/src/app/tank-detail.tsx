@@ -347,7 +347,7 @@ export default function TankDetailScreen() {
         <View style={{ flex: 1 }}>
           <Text style={detailStyles.headerTitle} numberOfLines={1}>{tank.name}</Text>
           <View style={[detailStyles.typeBadge, { backgroundColor: `${typeColor}22`, borderColor: `${typeColor}44` }]}>
-            <Text style={[detailStyles.typeBadgeText, { color: typeColor }]}>{tank.type.toUpperCase()}</Text>
+            <Text style={[detailStyles.typeBadgeText, { color: '#FFFFFF' }]}>{tank.type.toUpperCase()}</Text>
           </View>
         </View>
         <Pressable
