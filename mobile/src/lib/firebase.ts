@@ -374,8 +374,8 @@ export function subscribeUserTanks(
       if (isAdmin) {
         onData(all);
       } else {
-        // Show tanks owned by this user OR unclaimed tanks (no userId = direct ESP32 data)
-        const filtered = all.filter((t) => !t.userId || t.userId === userId);
+        // Only show tanks explicitly linked to this user
+        const filtered = all.filter((t) => t.userId === userId);
         onData(filtered);
       }
     },
