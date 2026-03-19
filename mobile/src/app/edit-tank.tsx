@@ -280,7 +280,7 @@ export default function EditTankScreen() {
             <Text style={styles.sectionLabel}>SENSOR ID</Text>
             <View style={[styles.inputWrap, { backgroundColor: '#5A5A5A', borderColor: '#5A5A5A' }]}>
               <Lock size={16} color="#4B5563" style={{ marginRight: 8 }} />
-              <Text style={[styles.input, { color: '#4B5563' }]} numberOfLines={1}>
+              <Text style={[styles.input, { color: '#FFFFFF' }]} numberOfLines={1}>
                 {id ?? '—'}
               </Text>
             </View>
@@ -320,7 +320,7 @@ export default function EditTankScreen() {
                   ]}
                 >
                   <View style={[styles.chipDot, { backgroundColor: t.color }]} />
-                  <Text style={[styles.chipText, { color: type === t.label ? t.color : '#E0E0E0' }]}>
+                  <Text style={[styles.chipText, { color: '#FFFFFF' }]}>
                     {t.label}
                   </Text>
                 </Pressable>
