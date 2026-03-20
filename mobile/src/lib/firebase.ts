@@ -448,6 +448,7 @@ function parseSensor(id: string, raw: any): Tank {
     sensorId: id,
     lowAlert: typeof raw.lowAlert === 'number' ? raw.lowAlert : 20,
     highAlert: typeof raw.highAlert === 'number' ? raw.highAlert : 90,
+    criticalAlert: typeof raw.criticalAlert === 'number' ? raw.criticalAlert : Math.round((typeof raw.lowAlert === 'number' ? raw.lowAlert : 20) * 0.6),
     lastUpdated: ts,
     signalStrength: signal,
     online: isOnline,

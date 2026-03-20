@@ -11,6 +11,7 @@ export interface Tank {
   sensorId: string;
   lowAlert: number;
   highAlert: number;
+  criticalAlert: number;
   lastUpdated: Date;
   signalStrength: number;
   online: boolean;
@@ -37,6 +38,7 @@ export const MOCK_TANKS: Tank[] = [
     sensorId: 'water_main_001',
     lowAlert: 20,
     highAlert: 90,
+    criticalAlert: Math.round(20 * 0.6),
     lastUpdated: new Date(),
     signalStrength: -65,
     online: true,
@@ -50,6 +52,7 @@ export const MOCK_TANKS: Tank[] = [
     sensorId: 'diesel_gen_001',
     lowAlert: 25,
     highAlert: 95,
+    criticalAlert: Math.round(25 * 0.6),
     lastUpdated: new Date(Date.now() - 30000),
     signalStrength: -78,
     online: true,
@@ -63,6 +66,7 @@ export const MOCK_TANKS: Tank[] = [
     sensorId: 'oil_backup_001',
     lowAlert: 10,
     highAlert: 90,
+    criticalAlert: Math.round(10 * 0.6),
     lastUpdated: new Date(Date.now() - 120000),
     signalStrength: -82,
     online: true,
@@ -76,6 +80,7 @@ export const MOCK_TANKS: Tank[] = [
     sensorId: 'fuel_001',
     lowAlert: 15,
     highAlert: 95,
+    criticalAlert: Math.round(15 * 0.6),
     lastUpdated: new Date(Date.now() - 600000),
     signalStrength: 0,
     online: false,
@@ -132,7 +137,7 @@ export const MOCK_ALERTS: TankAlert[] = [
 
 export function getTankStatus(tank: Tank): TankStatus {
   if (!tank.online) return 'Offline';
-  if (tank.level <= tank.lowAlert * 0.6) return 'Critical';
+  if (tank.level <= (tank.criticalAlert ?? Math.round(tank.lowAlert * 0.6))) return 'Critical';
   if (tank.level <= tank.lowAlert) return 'Low';
   if (tank.level >= tank.highAlert) return 'High';
   return 'Normal';

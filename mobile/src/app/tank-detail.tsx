@@ -175,10 +175,12 @@ function LevelHistoryChart({
   points,
   lowAlert,
   highAlert,
+  criticalAlert,
 }: {
   points: { level: number; timestamp: Date }[];
   lowAlert: number;
   highAlert: number;
+  criticalAlert: number;
 }) {
   const CHART_HEIGHT = 180;
   const { width: windowWidth } = useWindowDimensions();
@@ -231,7 +233,7 @@ function LevelHistoryChart({
   }
 
   const getZoneColor = (level: number): string => {
-    if (level <= lowAlert * 0.6) return '#EF4444';
+    if (level <= criticalAlert) return '#EF4444';
     if (level <= lowAlert) return '#F59E0B';
     if (level >= highAlert) return '#3B82F6';
     return '#10B981';
@@ -249,7 +251,7 @@ function LevelHistoryChart({
     Math.max(0, Math.min(chartWidth, ((ts.getTime() - windowStart) / (8 * 60 * 60 * 1000)) * chartWidth));
 
   // Zone boundaries in Y pixels (top of zone = lower Y value)
-  const criticalTopY = levelToY(lowAlert * 0.6);   // top of red zone
+  const criticalTopY = levelToY(criticalAlert);   // top of red zone
   const warningTopY = levelToY(lowAlert);            // top of orange zone
   const normalTopY = levelToY(highAlert);            // top of green zone
   // blue zone goes from normalTopY to 0 (top)
@@ -720,6 +722,7 @@ export default function TankDetailScreen() {
             sensorId: id,
             lowAlert: raw.lowAlert ?? 20,
             highAlert: raw.highAlert ?? 90,
+            criticalAlert: typeof raw.criticalAlert === 'number' ? raw.criticalAlert : Math.round((raw.lowAlert ?? 20) * 0.6),
             lastUpdated: ts,
             signalStrength: typeof raw.signal === 'number' ? raw.signal : 0,
             online: raw.status !== 'offline' && (Date.now() - ts.getTime()) < 60000,
@@ -855,9 +858,9 @@ export default function TankDetailScreen() {
           <View style={detailStyles.thresholdRow}>
             <View style={[detailStyles.thresholdDot, { backgroundColor: '#EF4444' }]} />
             <Text style={detailStyles.thresholdLabel}>Critical</Text>
-            <Text style={detailStyles.thresholdValue}>{Math.round(tank.lowAlert * 0.6)}%</Text>
+            <Text style={detailStyles.thresholdValue}>{tank.criticalAlert}%</Text>
             <Text style={detailStyles.thresholdVolume}>
-              ({formatVolume(Math.round(tank.lowAlert * 0.6), tank.capacity)} L)
+              ({formatVolume(tank.criticalAlert, tank.capacity)} L)
             </Text>
           </View>
           <View style={detailStyles.divider} />
@@ -915,6 +918,7 @@ export default function TankDetailScreen() {
             points={historyPoints}
             lowAlert={tank.lowAlert}
             highAlert={tank.highAlert}
+            criticalAlert={tank.criticalAlert}
           />
         </View>
 
