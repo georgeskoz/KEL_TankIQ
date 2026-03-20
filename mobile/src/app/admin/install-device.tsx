@@ -24,6 +24,7 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ref, set } from 'firebase/database';
 import { getFirebaseDB, getUserProfile } from '@/lib/firebase';
+import { Copyright } from '@/components/Copyright';
 
 type TankType = 'Water' | 'Diesel' | 'Oil' | 'Gasoline' | 'Other';
 
@@ -386,6 +387,7 @@ export default function InstallDeviceScreen() {
           </Pressable>
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </KeyboardAvoidingView>
 

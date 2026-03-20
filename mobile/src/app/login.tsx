@@ -17,6 +17,7 @@ import { Eye, EyeOff, Lock, Mail, Headphones } from 'lucide-react-native';
 import { signIn, isFirebaseConfigured } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
 import { Linking } from 'react-native';
+import { Copyright } from '@/components/Copyright';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -176,7 +177,7 @@ export default function LoginScreen() {
           <Text style={styles.supportText}>Need help? Contact Support</Text>
         </Pressable>
 
-        <Text style={styles.copyright}>© 2026 kel-electronics.com. All rights reserved.</Text>
+        <Copyright />
 
       </ScrollView>
 
@@ -388,13 +389,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
     color: '#F59E0B',
-  },
-  copyright: {
-    fontSize: 11,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    marginTop: 4,
-    paddingBottom: 8,
   },
 });

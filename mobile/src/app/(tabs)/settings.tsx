@@ -28,6 +28,7 @@ import {
 import { useRouter } from 'expo-router';
 import { isFirebaseConfigured, subscribeSensors, signOut } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 function SettingRow({
   icon,
@@ -330,6 +331,7 @@ export default function SettingsScreen() {
           ) : null}
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </View>
     </SafeAreaView>

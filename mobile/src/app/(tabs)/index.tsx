@@ -26,6 +26,7 @@ import {
   formatRelativeTime,
 } from '@/lib/tankData';
 import { TankFill } from '@/components/TankFill';
+import { Copyright } from '@/components/Copyright';
 import {
   isFirebaseConfigured,
   subscribeUserTanks,
@@ -450,7 +451,8 @@ export default function DashboardScreen() {
           {tanks.map((tank) => (
             <TankCard key={tank.id} tank={tank} onLongPress={handleLongPress} />
           ))}
-          <View style={{ height: 100 }} />
+          <Copyright />
+          <View style={{ height: 80 }} />
         </ScrollView>
 
         {/* FAB */}

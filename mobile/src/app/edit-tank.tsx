@@ -17,6 +17,7 @@ import { ArrowLeft, Save, Droplets, AlertTriangle, Lock, Archive } from 'lucide-
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ref, get, update } from 'firebase/database';
 import { getFirebaseDB } from '@/lib/firebase';
+import { Copyright } from '@/components/Copyright';
 
 type TankType = 'Water' | 'Diesel' | 'Oil' | 'Gasoline' | 'Other';
 
@@ -442,6 +443,7 @@ export default function EditTankScreen() {
           </Pressable>
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </KeyboardAvoidingView>
 

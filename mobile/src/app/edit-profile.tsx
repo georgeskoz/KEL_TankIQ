@@ -31,6 +31,7 @@ import {
 } from 'firebase/auth';
 import { getUserProfile, updateUserProfile, getFirebaseAuth } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 function InfoModal({
   visible,
@@ -378,6 +379,7 @@ export default function EditProfileScreen() {
           </Pressable>
 
           <View style={{ height: 48 }} />
+          <Copyright />
         </ScrollView>
       </KeyboardAvoidingView>
 

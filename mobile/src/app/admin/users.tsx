@@ -15,6 +15,7 @@ import { Search, Plus, ChevronDown, ChevronUp, Trash2, Shield, UserCheck, Smartp
 import { useRouter } from 'expo-router';
 import { getAllUsers, updateUserRole, deleteUser, createUser, isFirebaseConfigured } from '@/lib/firebase';
 import type { UserProfile } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 type FilterTab = 'all' | 'users' | 'admins';
 
@@ -428,6 +429,7 @@ export default function AdminUsersScreen() {
                 />
               </React.Fragment>
             ))}
+            <Copyright />
             <View style={{ height: 100 }} />
           </ScrollView>
         )}

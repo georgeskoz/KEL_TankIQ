@@ -16,6 +16,7 @@ import {
 } from 'lucide-react-native';
 import { MOCK_ALERTS, TankAlert } from '@/lib/tankData';
 import { isFirebaseConfigured, subscribeAlerts } from '@/lib/firebase';
+import { Copyright } from '@/components/Copyright';
 
 function alertIcon(type: TankAlert['type']) {
   switch (type) {
@@ -150,6 +151,7 @@ export default function AlertsScreen() {
           ) : null}
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </View>
     </SafeAreaView>

@@ -43,6 +43,7 @@ import {
   formatRelativeTime,
   getFillColor,
 } from '@/lib/tankData';
+import { Copyright } from '@/components/Copyright';
 
 // Large animated tank fill for detail view
 function LargeTankFill({ level, online }: { level: number; online: boolean }) {
@@ -923,6 +924,7 @@ export default function TankDetailScreen() {
         </View>
 
         <View style={{ height: 40 }} />
+        <Copyright />
       </ScrollView>
     </SafeAreaView>
   );

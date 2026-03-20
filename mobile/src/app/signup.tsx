@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Eye, EyeOff, Lock, Mail, User, Building2, Phone } from 'lucide-react-native';
 import { signUp, isFirebaseConfigured } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -262,6 +263,7 @@ export default function SignupScreen() {
               <Text style={styles.signInLink}>Sign In</Text>
             </Pressable>
           </View>
+          <Copyright />
         </View>
       </ScrollView>
 

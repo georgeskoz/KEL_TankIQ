@@ -23,6 +23,7 @@ import { useAuthStore } from '@/lib/state/authStore';
 import { signOut, getAllUsers, getAllTanks, subscribeAlerts, isFirebaseConfigured } from '@/lib/firebase';
 import { MOCK_TANKS, MOCK_ALERTS } from '@/lib/tankData';
 import type { UserProfile } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 function StatCard({
   label,
@@ -294,6 +295,7 @@ export default function AdminDashboardScreen() {
           )}
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </View>
     </SafeAreaView>

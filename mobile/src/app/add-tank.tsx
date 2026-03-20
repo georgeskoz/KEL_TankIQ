@@ -18,6 +18,7 @@ import { useRouter } from 'expo-router';
 import { ref, update } from 'firebase/database';
 import { getFirebaseDB, getFirebaseAuth } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
+import { Copyright } from '@/components/Copyright';
 
 type TankType = 'Water' | 'Diesel' | 'Oil' | 'Gasoline' | 'Other';
 
@@ -330,6 +331,7 @@ export default function AddTankScreen() {
           </Pressable>
 
           <View style={{ height: 40 }} />
+          <Copyright />
         </ScrollView>
       </KeyboardAvoidingView>
 
