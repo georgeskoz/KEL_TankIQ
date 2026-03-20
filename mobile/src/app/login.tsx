@@ -176,6 +176,8 @@ export default function LoginScreen() {
           <Text style={styles.supportText}>Need help? Contact Support</Text>
         </Pressable>
 
+        <Text style={styles.copyright}>© 2026 kel-electronics.com. All rights reserved.</Text>
+
       </ScrollView>
 
       {/* Error Modal */}
@@ -386,5 +388,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
     color: '#F59E0B',
+  },
+  copyright: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#4B5563',
+    textAlign: 'center',
+    marginTop: 4,
+    paddingBottom: 8,
   },
 });
