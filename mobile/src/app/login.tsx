@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   copyright: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#4B5563',
+    color: '#FFFFFF',
     textAlign: 'center',
     marginTop: 4,
     paddingBottom: 8,
