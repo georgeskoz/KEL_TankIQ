@@ -126,7 +126,7 @@ export default function SignupScreen() {
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder="John Smith"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 autoCapitalize="words"
                 returnKeyType="next"
               />
@@ -144,7 +144,7 @@ export default function SignupScreen() {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="you@company.com"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
@@ -164,7 +164,7 @@ export default function SignupScreen() {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Min. 6 characters"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 secureTextEntry={!showPassword}
                 returnKeyType="next"
               />
@@ -185,7 +185,7 @@ export default function SignupScreen() {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Repeat password"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 secureTextEntry={!showConfirm}
                 returnKeyType="next"
               />
@@ -213,7 +213,7 @@ export default function SignupScreen() {
                 value={company}
                 onChangeText={setCompany}
                 placeholder="Your company name"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 autoCapitalize="words"
                 returnKeyType="next"
               />
@@ -231,7 +231,7 @@ export default function SignupScreen() {
                 value={phone}
                 onChangeText={setPhone}
                 placeholder="+1 (555) 000-0000"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor="#FFFFFF"
                 keyboardType="phone-pad"
                 returnKeyType="done"
                 onSubmitEditing={handleSignUp}
