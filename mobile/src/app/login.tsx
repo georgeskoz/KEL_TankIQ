@@ -167,36 +167,6 @@ export default function LoginScreen() {
           </View>
         </View>
 
-        {/* Demo Accounts */}
-        <View style={styles.demoSection}>
-          <Text style={styles.demoTitle}>DEMO ACCOUNTS</Text>
-          <View style={styles.demoCard}>
-            <View style={styles.demoRow}>
-              <View style={[styles.demoRoleBadge, { backgroundColor: '#DC262622', borderColor: '#DC262644' }]}>
-                <Text style={[styles.demoRoleText, { color: '#DC2626' }]}>ADMIN</Text>
-              </View>
-              <View style={styles.demoCredentials}>
-                <Text style={styles.demoEmail}>admin@keltankiq.com</Text>
-                <Text style={styles.demoPassword}>Admin123!</Text>
-              </View>
-            </View>
-            <View style={styles.demoDivider} />
-            <View style={styles.demoRow}>
-              <View style={[styles.demoRoleBadge, { backgroundColor: '#10B98122', borderColor: '#10B98144' }]}>
-                <Text style={[styles.demoRoleText, { color: '#10B981' }]}>USER</Text>
-              </View>
-              <View style={styles.demoCredentials}>
-                <Text style={styles.demoEmail}>user@keltankiq.com</Text>
-                <Text style={styles.demoPassword}>User123!</Text>
-              </View>
-            </View>
-          </View>
-          {!configured && (
-            <Text style={styles.noFirebaseNote}>
-              Firebase not configured — add ENV vars to enable auth
-            </Text>
-          )}
-        </View>
         {/* Support */}
         <Pressable
           style={({ pressed }) => [styles.supportBtn, pressed && { opacity: 0.75 }]}
@@ -362,68 +332,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
     color: '#F59E0B',
-  },
-  demoSection: {
-    alignItems: 'center',
-    gap: 10,
-  },
-  demoTitle: {
-    fontSize: 10,
-    fontFamily: 'IBMPlexMono_700Bold',
-    color: '#4B5563',
-    letterSpacing: 2,
-  },
-  demoCard: {
-    width: '100%',
-    backgroundColor: '#252525',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#5A5A5A',
-    overflow: 'hidden',
-  },
-  demoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    gap: 12,
-  },
-  demoDivider: {
-    height: 1,
-    backgroundColor: '#5A5A5A',
-    marginHorizontal: 12,
-  },
-  demoRoleBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
-    minWidth: 52,
-    alignItems: 'center',
-  },
-  demoRoleText: {
-    fontSize: 9,
-    fontFamily: 'IBMPlexMono_700Bold',
-    letterSpacing: 0.8,
-  },
-  demoCredentials: {
-    gap: 2,
-  },
-  demoEmail: {
-    fontSize: 12,
-    fontFamily: 'IBMPlexMono_400Regular',
-    color: '#FFFFFF',
-  },
-  demoPassword: {
-    fontSize: 11,
-    fontFamily: 'IBMPlexMono_400Regular',
-    color: '#4B5563',
-  },
-  noFirebaseNote: {
-    fontSize: 11,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#F59E0B',
-    textAlign: 'center',
-    marginTop: 4,
   },
   modalOverlay: {
     flex: 1,
