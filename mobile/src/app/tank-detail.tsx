@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   StyleSheet,
   Pressable,
   ActivityIndicator,
+  useWindowDimensions,
+  LayoutChangeEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -178,16 +180,48 @@ function LevelHistoryChart({
   lowAlert: number;
   highAlert: number;
 }) {
-  const CHART_HEIGHT = 140;
-  const BAR_COUNT = 10;
+  const CHART_HEIGHT = 180;
+  const { width: windowWidth } = useWindowDimensions();
+  const [chartWidth, setChartWidth] = useState(windowWidth - 32 - 36 - 6); // fallback: screen - padding - yAxis - gap
 
-  // Take last BAR_COUNT points, most recent on the right
-  const displayPoints = points.slice(-BAR_COUNT);
+  const onChartLayout = useCallback((e: LayoutChangeEvent) => {
+    setChartWidth(e.nativeEvent.layout.width);
+  }, []);
 
-  if (displayPoints.length === 0) {
+  // Pulsing animation for the latest dot
+  const pulseScale = useSharedValue(1);
+  const pulseOpacity = useSharedValue(0.6);
+
+  useEffect(() => {
+    pulseScale.value = withRepeat(
+      withSequence(
+        withTiming(1.6, { duration: 900, easing: Easing.out(Easing.ease) }),
+        withTiming(1, { duration: 900, easing: Easing.in(Easing.ease) })
+      ),
+      -1,
+      false
+    );
+    pulseOpacity.value = withRepeat(
+      withSequence(
+        withTiming(0, { duration: 900, easing: Easing.out(Easing.ease) }),
+        withTiming(0.6, { duration: 900, easing: Easing.in(Easing.ease) })
+      ),
+      -1,
+      false
+    );
+  }, []);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.value }],
+    opacity: pulseOpacity.value,
+  }));
+
+  if (points.length === 0) {
     return (
       <View style={historyStyles.empty}>
-        <Activity size={28} color="#30363D" />
+        <View style={historyStyles.emptyIconRing}>
+          <Activity size={26} color="#4B5563" />
+        </View>
         <Text style={historyStyles.emptyTitle}>No History Yet</Text>
         <Text style={historyStyles.emptySubtitle}>
           Data will appear here once your ESP32 starts sending readings
@@ -196,95 +230,262 @@ function LevelHistoryChart({
     );
   }
 
-  const getBarColor = (level: number) => {
+  const getZoneColor = (level: number): string => {
     if (level <= lowAlert * 0.6) return '#EF4444';
     if (level <= lowAlert) return '#F59E0B';
     if (level >= highAlert) return '#3B82F6';
     return '#10B981';
   };
 
-  const formatTime = (date: Date) => {
-    const diff = Math.floor((Date.now() - date.getTime()) / 60000);
-    if (diff < 1) return 'now';
-    if (diff < 60) return `${diff}m`;
-    return `${Math.floor(diff / 60)}h`;
-  };
+  // 8-hour window
+  const now = Date.now();
+  const windowStart = now - 8 * 60 * 60 * 1000;
 
-  const lowAlertY = ((100 - lowAlert) / 100) * CHART_HEIGHT;
+  // Map a level value to Y pixel (0% at bottom = CHART_HEIGHT, 100% at top = 0)
+  const levelToY = (level: number) => ((100 - level) / 100) * CHART_HEIGHT;
+
+  // Map a timestamp to X pixel
+  const tsToX = (ts: Date) =>
+    Math.max(0, Math.min(chartWidth, ((ts.getTime() - windowStart) / (8 * 60 * 60 * 1000)) * chartWidth));
+
+  // Zone boundaries in Y pixels (top of zone = lower Y value)
+  const criticalTopY = levelToY(lowAlert * 0.6);   // top of red zone
+  const warningTopY = levelToY(lowAlert);            // top of orange zone
+  const normalTopY = levelToY(highAlert);            // top of green zone
+  // blue zone goes from normalTopY to 0 (top)
+
+  // Stats
+  const levels = points.map((p) => p.level);
+  const minLevel = Math.min(...levels);
+  const maxLevel = Math.max(...levels);
+  const avgLevel = Math.round(levels.reduce((a, b) => a + b, 0) / levels.length);
+
+  let trend = '— Stable';
+  if (points.length >= 3) {
+    const last3 = points.slice(-3).map((p) => p.level);
+    const delta = last3[2] - last3[0];
+    if (delta >= 3) trend = '▲ Rising';
+    else if (delta <= -3) trend = '▼ Falling';
+  }
+
+  const trendColor = trend.startsWith('▲') ? '#10B981' : trend.startsWith('▼') ? '#EF4444' : '#6B7280';
+
+  // Build line segments between consecutive points
+  interface Segment {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    length: number;
+    angle: string;
+    midX: number;
+    midY: number;
+    color: string;
+  }
+
+  const mappedPoints = points.map((p) => ({
+    x: tsToX(p.timestamp),
+    y: levelToY(p.level),
+    level: p.level,
+    color: getZoneColor(p.level),
+  }));
+
+  const segments: Segment[] = [];
+  for (let i = 0; i < mappedPoints.length - 1; i++) {
+    const p1 = mappedPoints[i];
+    const p2 = mappedPoints[i + 1];
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    if (length < 0.5) continue;
+    const angleRad = Math.atan2(dy, dx);
+    const angleDeg = (angleRad * 180) / Math.PI;
+    segments.push({
+      x1: p1.x,
+      y1: p1.y,
+      x2: p2.x,
+      y2: p2.y,
+      length,
+      angle: `${angleDeg}deg`,
+      midX: (p1.x + p2.x) / 2,
+      midY: (p1.y + p2.y) / 2,
+      color: getZoneColor((p1.level + p2.level) / 2),
+    });
+  }
+
+  const latestPoint = mappedPoints.length > 0 ? mappedPoints[mappedPoints.length - 1] : null;
 
   return (
     <View style={historyStyles.wrapper}>
-      {/* Y-axis labels */}
-      <View style={historyStyles.yAxis}>
+      {/* Y-axis */}
+      <View style={[historyStyles.yAxis, { height: CHART_HEIGHT + 20 }]}>
         {[100, 75, 50, 25, 0].map((v) => (
           <Text key={v} style={historyStyles.yLabel}>{v}%</Text>
         ))}
       </View>
 
-      {/* Chart area */}
-      <View style={[historyStyles.chartArea, { height: CHART_HEIGHT }]}>
-        {/* Background grid lines */}
-        {[0, 25, 50, 75, 100].map((v) => (
+      <View style={{ flex: 1 }}>
+        {/* Chart canvas */}
+        <View
+          style={[historyStyles.chartArea, { height: CHART_HEIGHT }]}
+          onLayout={onChartLayout}
+        >
+          {/* Colored zone backgrounds */}
+          {/* Blue zone: highAlert–100% */}
           <View
-            key={v}
             style={[
-              historyStyles.gridLine,
-              { top: ((100 - v) / 100) * CHART_HEIGHT },
+              historyStyles.zone,
+              { top: 0, height: normalTopY, backgroundColor: '#3B82F620' },
             ]}
           />
-        ))}
+          {/* Green zone: lowAlert–highAlert */}
+          <View
+            style={[
+              historyStyles.zone,
+              { top: normalTopY, height: warningTopY - normalTopY, backgroundColor: '#10B98120' },
+            ]}
+          />
+          {/* Orange zone: lowAlert*0.6–lowAlert */}
+          <View
+            style={[
+              historyStyles.zone,
+              { top: warningTopY, height: criticalTopY - warningTopY, backgroundColor: '#F59E0B20' },
+            ]}
+          />
+          {/* Red zone: 0–lowAlert*0.6 */}
+          <View
+            style={[
+              historyStyles.zone,
+              { top: criticalTopY, height: CHART_HEIGHT - criticalTopY, backgroundColor: '#EF444420' },
+            ]}
+          />
 
-        {/* Low alert threshold line */}
-        <View
-          style={[
-            historyStyles.thresholdLine,
-            {
-              top: lowAlertY,
-              borderColor: '#F59E0B',
-            },
-          ]}
-        >
-          <View style={[historyStyles.thresholdBadge, { backgroundColor: '#F59E0B22', borderColor: '#F59E0B44' }]}>
-            <Text style={[historyStyles.thresholdBadgeText, { color: '#F59E0B' }]}>LOW</Text>
-          </View>
-        </View>
+          {/* Grid lines at 25/50/75/100 */}
+          {[25, 50, 75, 100].map((v) => (
+            <View
+              key={v}
+              style={[historyStyles.gridLine, { top: levelToY(v) }]}
+            />
+          ))}
 
-        {/* Bars */}
-        <View style={historyStyles.barsRow}>
-          {displayPoints.map((pt, i) => {
-            const barH = Math.max(3, (pt.level / 100) * CHART_HEIGHT);
-            const color = getBarColor(pt.level);
-            const isLatest = i === displayPoints.length - 1;
+          {/* Zone threshold lines */}
+          <View style={[historyStyles.zoneLine, { top: normalTopY, borderColor: '#3B82F640' }]} />
+          <View style={[historyStyles.zoneLine, { top: warningTopY, borderColor: '#F59E0B50' }]} />
+          <View style={[historyStyles.zoneLine, { top: criticalTopY, borderColor: '#EF444440' }]} />
+
+          {/* Line segments */}
+          {segments.map((seg, i) => (
+            <View
+              key={i}
+              style={[
+                historyStyles.lineSegment,
+                {
+                  left: seg.midX - seg.length / 2,
+                  top: seg.midY - 1.5,
+                  width: seg.length,
+                  backgroundColor: seg.color,
+                  transform: [{ rotate: seg.angle }],
+                },
+              ]}
+            />
+          ))}
+
+          {/* Filled area under line — using thin stacked segments */}
+          {segments.map((seg, i) => {
+            const fillHeight = Math.max(seg.y1, seg.y2);
             return (
-              <View key={i} style={historyStyles.barCol}>
-                <Text style={[historyStyles.barValue, { color }]}>
-                  {pt.level}%
-                </Text>
-                <View style={historyStyles.barTrack}>
-                  <View
-                    style={[
-                      historyStyles.barFill,
-                      {
-                        height: barH,
-                        backgroundColor: color,
-                        opacity: isLatest ? 1 : 0.65,
-                        borderWidth: isLatest ? 1 : 0,
-                        borderColor: color,
-                        shadowColor: isLatest ? color : 'transparent',
-                        shadowOffset: { width: 0, height: 0 },
-                        shadowOpacity: isLatest ? 0.8 : 0,
-                        shadowRadius: 6,
-                        elevation: isLatest ? 4 : 0,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={[historyStyles.timeLabel, isLatest && { color: '#FFFFFF', fontFamily: 'IBMPlexMono_700Bold' }]}>
-                  {isLatest ? 'now' : formatTime(pt.timestamp)}
-                </Text>
-              </View>
+              <View
+                key={`fill-${i}`}
+                style={[
+                  historyStyles.fillSegment,
+                  {
+                    left: Math.min(seg.x1, seg.x2),
+                    top: Math.min(seg.y1, seg.y2),
+                    width: Math.abs(seg.x2 - seg.x1) + 1,
+                    height: CHART_HEIGHT - Math.min(seg.y1, seg.y2),
+                    backgroundColor: seg.color,
+                  },
+                ]}
+              />
             );
           })}
+
+          {/* Data point dots */}
+          {mappedPoints.map((pt, i) => {
+            const isLatest = i === mappedPoints.length - 1;
+            if (isLatest) return null; // rendered separately with animation
+            return (
+              <View
+                key={i}
+                style={[
+                  historyStyles.dot,
+                  {
+                    left: pt.x - 3,
+                    top: pt.y - 3,
+                    backgroundColor: pt.color,
+                    borderColor: '#0F1419',
+                  },
+                ]}
+              />
+            );
+          })}
+
+          {/* Latest dot with pulse */}
+          {latestPoint !== null && (
+            <View
+              style={[
+                historyStyles.latestDotWrapper,
+                { left: latestPoint.x - 10, top: latestPoint.y - 10 },
+              ]}
+            >
+              {/* Glow ring (animated) */}
+              <Animated.View
+                style={[
+                  historyStyles.pulseRing,
+                  { borderColor: latestPoint.color, backgroundColor: `${latestPoint.color}30` },
+                  pulseStyle,
+                ]}
+              />
+              {/* Core dot */}
+              <View
+                style={[
+                  historyStyles.latestDot,
+                  {
+                    backgroundColor: latestPoint.color,
+                    borderColor: '#0F1419',
+                    shadowColor: latestPoint.color,
+                  },
+                ]}
+              />
+            </View>
+          )}
+        </View>
+
+        {/* X-axis time labels */}
+        <View style={historyStyles.xAxis}>
+          {['8h ago', '6h ago', '4h ago', '2h ago', 'Now'].map((label) => (
+            <Text key={label} style={historyStyles.xLabel}>{label}</Text>
+          ))}
+        </View>
+
+        {/* Summary stats row */}
+        <View style={historyStyles.statsRow}>
+          <View style={historyStyles.statPill}>
+            <Text style={historyStyles.statPillLabel}>MIN</Text>
+            <Text style={[historyStyles.statPillValue, { color: getZoneColor(minLevel) }]}>{minLevel}%</Text>
+          </View>
+          <View style={historyStyles.statPill}>
+            <Text style={historyStyles.statPillLabel}>MAX</Text>
+            <Text style={[historyStyles.statPillValue, { color: getZoneColor(maxLevel) }]}>{maxLevel}%</Text>
+          </View>
+          <View style={historyStyles.statPill}>
+            <Text style={historyStyles.statPillLabel}>AVG</Text>
+            <Text style={[historyStyles.statPillValue, { color: getZoneColor(avgLevel) }]}>{avgLevel}%</Text>
+          </View>
+          <View style={historyStyles.statPill}>
+            <Text style={historyStyles.statPillLabel}>TREND</Text>
+            <Text style={[historyStyles.statPillValue, { color: trendColor }]}>{trend}</Text>
+          </View>
         </View>
       </View>
     </View>
@@ -294,7 +495,7 @@ function LevelHistoryChart({
 const historyStyles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
-    paddingTop: 8,
+    paddingTop: 4,
     paddingBottom: 4,
     gap: 6,
   },
@@ -302,17 +503,26 @@ const historyStyles = StyleSheet.create({
     width: 30,
     justifyContent: 'space-between',
     paddingBottom: 20,
-    paddingTop: 16,
+    paddingTop: 0,
   },
   yLabel: {
-    fontSize: 8,
+    fontSize: 9,
     fontFamily: 'IBMPlexMono_400Regular',
-    color: '#4B5563',
+    color: '#6B7280',
     textAlign: 'right',
   },
   chartArea: {
     flex: 1,
     position: 'relative',
+    overflow: 'hidden',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#30363D',
+  },
+  zone: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   gridLine: {
     position: 'absolute',
@@ -320,74 +530,112 @@ const historyStyles = StyleSheet.create({
     right: 0,
     height: 1,
     backgroundColor: '#30363D',
-    opacity: 0.5,
+    opacity: 0.4,
   },
-  thresholdLine: {
+  zoneLine: {
     position: 'absolute',
     left: 0,
     right: 0,
     height: 1,
     borderTopWidth: 1,
     borderStyle: 'dashed',
+  },
+  lineSegment: {
+    position: 'absolute',
+    height: 3,
+    borderRadius: 1.5,
+    zIndex: 4,
+  },
+  fillSegment: {
+    position: 'absolute',
+    opacity: 0.06,
     zIndex: 2,
   },
-  thresholdBadge: {
+  dot: {
     position: 'absolute',
-    right: 0,
-    top: -9,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
+    width: 6,
+    height: 6,
     borderRadius: 3,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    zIndex: 5,
   },
-  thresholdBadgeText: {
-    fontSize: 7,
-    fontFamily: 'IBMPlexMono_700Bold',
-    letterSpacing: 0.5,
-  },
-  barsRow: {
+  latestDotWrapper: {
     position: 'absolute',
-    bottom: 20,
-    left: 0,
-    right: 0,
-    top: 0,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  barCol: {
-    flex: 1,
+    width: 20,
+    height: 20,
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    height: '100%',
+    justifyContent: 'center',
+    zIndex: 6,
   },
-  barValue: {
-    fontSize: 7,
-    fontFamily: 'IBMPlexMono_700Bold',
-    marginBottom: 2,
-  },
-  barTrack: {
-    flex: 1,
-    width: '100%',
-    justifyContent: 'flex-end',
-  },
-  barFill: {
-    width: '100%',
-    borderRadius: 4,
-    minHeight: 3,
-  },
-  timeLabel: {
-    fontSize: 8,
-    fontFamily: 'IBMPlexMono_400Regular',
-    color: '#4B5563',
-    marginTop: 4,
+  pulseRing: {
     position: 'absolute',
-    bottom: -18,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+  },
+  latestDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 6,
+    elevation: 6,
+  },
+  xAxis: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 5,
+    paddingHorizontal: 2,
+  },
+  xLabel: {
+    fontSize: 10,
+    fontFamily: 'IBMPlexMono_400Regular',
+    color: '#6B7280',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 10,
+  },
+  statPill: {
+    flex: 1,
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: '#30363D',
+    borderRadius: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    gap: 3,
+  },
+  statPillLabel: {
+    fontSize: 8,
+    fontFamily: 'IBMPlexMono_700Bold',
+    color: '#6B7280',
+    letterSpacing: 1,
+  },
+  statPillValue: {
+    fontSize: 11,
+    fontFamily: 'IBMPlexMono_700Bold',
+    color: '#FFFFFF',
   },
   empty: {
     alignItems: 'center',
-    paddingVertical: 32,
-    gap: 8,
+    paddingVertical: 40,
+    gap: 12,
+  },
+  emptyIconRing: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: '#30363D',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyTitle: {
     fontSize: 15,
@@ -659,7 +907,7 @@ export default function TankDetailScreen() {
           <Activity size={14} color="#FFFFFF" />
           <Text style={detailStyles.sectionTitle}>LEVEL HISTORY</Text>
           <Text style={{ fontSize: 10, fontFamily: 'IBMPlexMono_400Regular', color: '#4B5563', marginLeft: 'auto' }}>
-            last {historyPoints.length} readings
+            last 8 hours
           </Text>
         </View>
         <View style={[detailStyles.card, { padding: 12 }]}>
