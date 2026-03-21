@@ -1,16 +1,16 @@
 {
   "expo": {
     "name": "DB Picker",
-    "slug": "db-picker",
+    "slug": "kel-smart",
     "scheme": "vibecode",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.KELTankIQ.app",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {}
     },
     "android": {
