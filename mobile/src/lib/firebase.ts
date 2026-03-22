@@ -557,7 +557,11 @@ export function subscribeHistory(
       return;
     }
     const points = Object.values(val as Record<string, any>)
-      .filter((p: any) => p.timestamp && p.timestamp > cutoff)
+      .filter((p: any) => {
+        if (!p.timestamp) return false;
+        const ts = typeof p.timestamp === 'string' ? new Date(p.timestamp).getTime() : Number(p.timestamp);
+        return ts > cutoff;
+      })
       .map((p: any) => ({ level: p.level, timestamp: new Date(p.timestamp) }))
       .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
     onData(points);
