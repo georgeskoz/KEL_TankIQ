@@ -27,6 +27,13 @@ import {
 } from '@/lib/tankData';
 import { TankFill } from '@/components/TankFill';
 import { Copyright } from '@/components/Copyright';
+import Svg, {
+  Polyline,
+  Path as SvgPath,
+  Defs as SvgDefs,
+  LinearGradient as SvgLinearGradient,
+  Stop as SvgStop,
+} from 'react-native-svg';
 import {
   isFirebaseConfigured,
   subscribeUserTanks,
@@ -34,9 +41,68 @@ import {
   subscribeSensors,
   subscribeAlerts,
   getFirebaseDB,
+  subscribeHistory,
 } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
 import { ref, update as fbUpdate } from 'firebase/database';
+
+function MiniSparkline({
+  points,
+  color,
+  width = 110,
+  height = 24,
+  id,
+}: {
+  points: { level: number }[];
+  color: string;
+  width?: number;
+  height?: number;
+  id: string;
+}) {
+  if (points.length < 2) return null;
+
+  const levels = points.map((p) => p.level);
+  const minL = Math.min(...levels);
+  const maxL = Math.max(...levels);
+  const range = maxL - minL || 10;
+  const pad = 2;
+
+  const coords = points.map((p, i) => {
+    const x = pad + (i / (points.length - 1)) * (width - pad * 2);
+    const y = pad + (1 - (p.level - minL) / range) * (height - pad * 2);
+    return { x, y };
+  });
+
+  const polylinePoints = coords.map((c) => `${c.x},${c.y}`).join(' ');
+  const areaD = [
+    `M ${coords[0].x} ${height}`,
+    ...coords.map((c) => `L ${c.x} ${c.y}`),
+    `L ${coords[coords.length - 1].x} ${height}`,
+    'Z',
+  ].join(' ');
+
+  const gradId = `sg-${id}`;
+
+  return (
+    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <SvgDefs>
+        <SvgLinearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <SvgStop offset="0" stopColor={color} stopOpacity="0.35" />
+          <SvgStop offset="1" stopColor={color} stopOpacity="0" />
+        </SvgLinearGradient>
+      </SvgDefs>
+      <SvgPath d={areaD} fill={`url(#${gradId})`} />
+      <Polyline
+        points={polylinePoints}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
 
 function SignalIcon({ bars, online }: { bars: number; online: boolean }) {
   if (!online) {
@@ -194,6 +260,19 @@ function TankCard({
   const volume = formatVolume(tank.level, tank.capacity);
   const relTime = formatRelativeTime(tank.lastUpdated);
 
+  const [histPoints, setHistPoints] = useState<{ level: number; timestamp: Date }[]>([]);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+    const unsub = subscribeHistory(tank.id, (pts) => {
+      const sampled = pts.length > 24
+        ? pts.filter((_, i) => i % Math.ceil(pts.length / 24) === 0).slice(-24)
+        : pts;
+      setHistPoints(sampled);
+    });
+    return unsub;
+  }, [tank.id]);
+
   return (
     <Pressable
       testID={`tank-card-${tank.id}`}
@@ -275,6 +354,19 @@ function TankCard({
             <View style={{ flex: 1 }} />
             <SignalIcon bars={signalBars} online={tank.online} />
           </View>
+
+          {histPoints.length >= 2 ? (
+            <View style={styles.sparklineRow}>
+              <Text style={styles.sparklineLabel}>8h TREND</Text>
+              <MiniSparkline
+                points={histPoints}
+                color={statusColor}
+                width={110}
+                height={22}
+                id={tank.id}
+              />
+            </View>
+          ) : null}
         </View>
       </LinearGradient>
     </Pressable>
@@ -871,5 +963,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
     color: '#1a1a1a',
+  },
+  sparklineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
+  sparklineLabel: {
+    fontSize: 8,
+    fontFamily: 'IBMPlexMono_400Regular',
+    color: '#4B5563',
+    letterSpacing: 0.8,
   },
 });

@@ -1,16 +1,19 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
-  useAnimatedStyle,
+  useAnimatedProps,
   withTiming,
   withRepeat,
   withSequence,
   Easing,
-  interpolateColor,
   useDerivedValue,
+  interpolateColor,
 } from 'react-native-reanimated';
+import Svg, { Path, Defs, ClipPath, Rect } from 'react-native-svg';
 import { getFillColor } from '@/lib/tankData';
+
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 interface TankFillProps {
   level: number;
@@ -28,7 +31,7 @@ export function TankFill({
   showLabel = true,
 }: TankFillProps) {
   const fillPercent = useSharedValue(0);
-  const waveOffset = useSharedValue(0);
+  const waveAnim = useSharedValue(0);
 
   useEffect(() => {
     fillPercent.value = withTiming(online ? level / 100 : 0, {
@@ -38,83 +41,118 @@ export function TankFill({
   }, [level, online]);
 
   useEffect(() => {
-    waveOffset.value = withRepeat(
+    waveAnim.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0, { duration: 2000, easing: Easing.inOut(Easing.sin) })
+        withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 2200, easing: Easing.inOut(Easing.sin) })
       ),
       -1,
       false
     );
   }, []);
 
-  const fillColor = useDerivedValue(() => {
-    return interpolateColor(
+  const fillColor = useDerivedValue(() =>
+    interpolateColor(
       fillPercent.value,
       [0, 0.15, 0.25, 1],
       ['#EF4444', '#EF4444', '#F59E0B', '#10B981']
-    );
-  });
+    )
+  );
 
-  const fillStyle = useAnimatedStyle(() => {
-    const fillHeight = fillPercent.value * height;
-    const waveAmplitude = 3;
-    const waveY = waveOffset.value * waveAmplitude;
-
+  const animatedFillProps = useAnimatedProps(() => {
+    const wave = waveAnim.value * 3;
+    const fillH = fillPercent.value * height + wave;
     return {
-      height: fillHeight + waveY,
-      backgroundColor: fillColor.value,
+      y: height - fillH,
+      height: Math.max(0, fillH),
+      fill: fillColor.value,
     };
   });
 
-  const glowStyle = useAnimatedStyle(() => {
-    return {
-      backgroundColor: fillColor.value,
-      opacity: 0.15,
-    };
-  });
+  // Bottle shape dimensions
+  const CAP_H = Math.round(height * 0.12);
+  const CAP_X = Math.round(width * 0.2);
+  const CAP_W = Math.round(width * 0.6);
+  const BODY_Y = CAP_H - 2;
+  const BX = 1.5;
+  const BW = width - 3;
+  const RX = 7;
+
+  // Single continuous path for the bottle shape
+  const bottlePath = [
+    `M ${CAP_X + 4} 0`,
+    `L ${CAP_X + CAP_W - 4} 0`,
+    `Q ${CAP_X + CAP_W} 0 ${CAP_X + CAP_W} 4`,
+    `L ${CAP_X + CAP_W} ${CAP_H}`,
+    `L ${BX + BW} ${BODY_Y}`,
+    `L ${BX + BW} ${height - RX}`,
+    `Q ${BX + BW} ${height} ${BX + BW - RX} ${height}`,
+    `L ${BX + RX} ${height}`,
+    `Q ${BX} ${height} ${BX} ${height - RX}`,
+    `L ${BX} ${BODY_Y}`,
+    `L ${CAP_X} ${CAP_H}`,
+    `L ${CAP_X} 4`,
+    `Q ${CAP_X} 0 ${CAP_X + 4} 0`,
+    `Z`,
+  ].join(' ');
+
+  const clipId = `tc-${Math.round(width)}-${Math.round(height)}`;
 
   const effectiveLevel = online ? level : 0;
   const displayColor = online ? getFillColor(level) : '#4B5563';
 
   return (
-    <View style={[styles.container, { width, height }]}>
-      {/* Tank body */}
-      <View style={[styles.tankBody, { width, height }]}>
-        {/* Background */}
-        <View style={styles.tankBackground} />
+    <View style={[styles.container, { width, height: height + 22 }]}>
+      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+        <Defs>
+          <ClipPath id={clipId}>
+            <Path d={bottlePath} />
+          </ClipPath>
+        </Defs>
 
-        {/* Tick marks */}
+        {/* Dark background */}
+        <Path d={bottlePath} fill="#0D1117" />
+
+        {/* Animated fill clipped to bottle shape */}
+        <AnimatedRect
+          x={0}
+          width={width}
+          clipPath={`url(#${clipId})`}
+          animatedProps={animatedFillProps}
+        />
+
+        {/* Tick marks at 25%, 50%, 75% */}
         {[25, 50, 75].map((tick) => (
-          <View
+          <Rect
             key={tick}
-            style={[
-              styles.tickMark,
-              { bottom: (tick / 100) * height - 0.5 },
-            ]}
+            x={BX + 4}
+            y={height - (tick / 100) * height}
+            width={BW - 8}
+            height={0.8}
+            fill="#FFFFFF"
+            opacity={0.12}
           />
         ))}
 
-        {/* Glow layer */}
-        <Animated.View style={[styles.glowLayer, { width, height }, glowStyle]} />
-
-        {/* Fill */}
-        <Animated.View
-          style={[
-            styles.fill,
-            { width: width - 4 },
-            fillStyle,
-          ]}
+        {/* Left-side shine reflection */}
+        <Rect
+          x={BX + 2}
+          y={0}
+          width={BW * 0.22}
+          height={height}
+          fill="rgba(255,255,255,0.04)"
+          clipPath={`url(#${clipId})`}
         />
 
-        {/* Shine overlay */}
-        <View style={[styles.shineOverlay, { width: width * 0.3, height }]} />
+        {/* Bottle outline */}
+        <Path
+          d={bottlePath}
+          fill="none"
+          stroke="#30363D"
+          strokeWidth={1.5}
+        />
+      </Svg>
 
-        {/* Border */}
-        <View style={[styles.border, { width, height }]} />
-      </View>
-
-      {/* Label */}
       {showLabel ? (
         <Text style={[styles.label, { color: displayColor }]}>
           {online ? `${effectiveLevel}%` : '--'}
@@ -127,54 +165,7 @@ export function TankFill({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: 6,
-  },
-  tankBody: {
-    borderRadius: 8,
-    overflow: 'hidden',
-    position: 'relative',
-    justifyContent: 'flex-end',
-  },
-  tankBackground: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0D1117',
-    borderRadius: 8,
-  },
-  tickMark: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: '#30363D',
-    zIndex: 2,
-  },
-  glowLayer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    borderRadius: 6,
-  },
-  fill: {
-    borderRadius: 6,
-    marginHorizontal: 2,
-    zIndex: 1,
-  },
-  shineOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 4,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 4,
-    zIndex: 3,
-  },
-  border: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: '#30363D',
-    zIndex: 4,
+    gap: 4,
   },
   label: {
     fontSize: 11,
