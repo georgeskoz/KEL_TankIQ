@@ -27,8 +27,6 @@ import Animated, {
   withRepeat,
   withSequence,
   Easing,
-  interpolateColor,
-  useDerivedValue,
 } from 'react-native-reanimated';
 import { ref, onValue, off } from 'firebase/database';
 import { getFirebaseDB, isFirebaseConfigured, subscribeHistory } from '@/lib/firebase';
@@ -41,136 +39,9 @@ import {
   formatVolume,
   getSignalBars,
   formatRelativeTime,
-  getFillColor,
 } from '@/lib/tankData';
 import { Copyright } from '@/components/Copyright';
-
-// Large animated tank fill for detail view
-function LargeTankFill({ level, online }: { level: number; online: boolean }) {
-  const fillPercent = useSharedValue(0);
-  const waveOffset = useSharedValue(0);
-
-  useEffect(() => {
-    fillPercent.value = withTiming(online ? level / 100 : 0, {
-      duration: 1400,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [level, online]);
-
-  useEffect(() => {
-    waveOffset.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0, { duration: 1800, easing: Easing.inOut(Easing.sin) })
-      ),
-      -1,
-      false
-    );
-  }, []);
-
-  const fillColor = useDerivedValue(() =>
-    interpolateColor(
-      fillPercent.value,
-      [0, 0.15, 0.25, 1],
-      ['#EF4444', '#EF4444', '#F59E0B', '#10B981']
-    )
-  );
-
-  const HEIGHT = 220;
-  const WIDTH = 100;
-
-  const fillStyle = useAnimatedStyle(() => {
-    const waveAmplitude = 4;
-    const waveY = waveOffset.value * waveAmplitude;
-    return {
-      height: fillPercent.value * HEIGHT + waveY,
-      backgroundColor: fillColor.value,
-    };
-  });
-
-  const displayColor = online ? getFillColor(level) : '#4B5563';
-
-  return (
-    <View style={{ alignItems: 'center', gap: 10 }}>
-      <View style={[largeTankStyles.body, { width: WIDTH, height: HEIGHT }]}>
-        <View style={largeTankStyles.bg} />
-        {/* Tick marks at 25/50/75 */}
-        {[25, 50, 75].map((tick) => (
-          <View key={tick} style={[largeTankStyles.tick, { bottom: (tick / 100) * HEIGHT - 0.5 }]}>
-            <View style={largeTankStyles.tickLine} />
-            <Text style={largeTankStyles.tickLabel}>{tick}%</Text>
-          </View>
-        ))}
-        <Animated.View style={[largeTankStyles.fill, { width: WIDTH - 6 }, fillStyle]} />
-        <View style={[largeTankStyles.shine, { width: WIDTH * 0.25, height: HEIGHT }]} />
-        <View style={[largeTankStyles.border, { width: WIDTH, height: HEIGHT }]} />
-      </View>
-      <Text style={[largeTankStyles.pct, { color: displayColor }]}>
-        {online ? `${level}%` : '--'}
-      </Text>
-    </View>
-  );
-}
-
-const largeTankStyles = StyleSheet.create({
-  body: {
-    borderRadius: 14,
-    overflow: 'hidden',
-    position: 'relative',
-    justifyContent: 'flex-end',
-  },
-  bg: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#5A5A5A',
-  },
-  tick: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    zIndex: 5,
-  },
-  tickLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#30363D',
-  },
-  tickLabel: {
-    fontSize: 9,
-    fontFamily: 'IBMPlexMono_400Regular',
-    color: '#4B5563',
-    paddingHorizontal: 4,
-    zIndex: 6,
-  },
-  fill: {
-    borderRadius: 10,
-    marginHorizontal: 3,
-    zIndex: 1,
-  },
-  shine: {
-    position: 'absolute',
-    top: 0,
-    left: 6,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 6,
-    zIndex: 3,
-  },
-  border: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: '#30363D',
-    zIndex: 4,
-  },
-  pct: {
-    fontSize: 18,
-    fontFamily: 'IBMPlexMono_700Bold',
-    letterSpacing: 1,
-  },
-});
+import { TankFill } from '@/components/TankFill';
 
 function LevelHistoryChart({
   points,
@@ -805,7 +676,7 @@ export default function TankDetailScreen() {
       >
         {/* Main visualization */}
         <LinearGradient colors={['#252525', '#0F1419']} style={detailStyles.vizCard}>
-          <LargeTankFill level={tank.level} online={tank.online} />
+          <TankFill level={tank.level} online={tank.online} width={100} height={220} showLabel />
 
           {/* Status + signal */}
           <View style={detailStyles.vizMeta}>
