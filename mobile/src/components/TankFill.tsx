@@ -110,8 +110,8 @@ export function TankFill({
           </ClipPath>
         </Defs>
 
-        {/* Dark background */}
-        <Path d={bottlePath} fill="#0D1117" />
+        {/* White background */}
+        <Path d={bottlePath} fill="#FFFFFF" />
 
         {/* Animated fill clipped to bottle shape */}
         <AnimatedRect
@@ -129,7 +129,7 @@ export function TankFill({
             y={height - (tick / 100) * height}
             width={BW - 8}
             height={0.8}
-            fill="#FFFFFF"
+            fill="#000000"
             opacity={0.12}
           />
         ))}
@@ -140,7 +140,7 @@ export function TankFill({
           y={0}
           width={BW * 0.22}
           height={height}
-          fill="rgba(255,255,255,0.04)"
+          fill="rgba(0,0,0,0.03)"
           clipPath={`url(#${clipId})`}
         />
 
@@ -148,7 +148,7 @@ export function TankFill({
         <Path
           d={bottlePath}
           fill="none"
-          stroke="#30363D"
+          stroke="#9CA3AF"
           strokeWidth={1.5}
         />
       </Svg>
