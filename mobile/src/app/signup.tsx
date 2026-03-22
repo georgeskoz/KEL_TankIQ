@@ -263,6 +263,13 @@ export default function SignupScreen() {
               <Text style={styles.signInLink}>Sign In</Text>
             </Pressable>
           </View>
+          {/* Privacy Policy note */}
+          <View style={styles.privacyRow}>
+            <Text style={styles.privacyText}>By creating an account, you agree to our</Text>
+            <Pressable onPress={() => router.push('/privacy-policy' as any)} hitSlop={6}>
+              <Text style={styles.privacyLink}>Privacy Policy</Text>
+            </Pressable>
+          </View>
           <Copyright />
         </View>
       </ScrollView>
@@ -443,6 +450,24 @@ const styles = StyleSheet.create({
   },
   signInLink: {
     fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#F59E0B',
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 8,
+  },
+  privacyText: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
+  },
+  privacyLink: {
+    fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
     color: '#F59E0B',
   },

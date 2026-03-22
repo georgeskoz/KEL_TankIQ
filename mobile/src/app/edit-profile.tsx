@@ -21,6 +21,8 @@ import {
   Lock,
   CheckCircle,
   AlertTriangle,
+  FileText,
+  ChevronRight,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -378,6 +380,22 @@ export default function EditProfileScreen() {
             </View>
           </Pressable>
 
+          {/* Legal Section */}
+          <Text style={[styles.sectionLabel, { marginTop: 8 }]}>LEGAL</Text>
+          <View style={styles.card}>
+            <Pressable
+              testID="privacy-policy-button"
+              onPress={() => router.push('/privacy-policy' as any)}
+              style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.7 }]}
+            >
+              <View style={styles.legalIconWrap}>
+                <FileText size={18} color="#F59E0B" />
+              </View>
+              <Text style={styles.legalRowText}>Privacy Policy</Text>
+              <ChevronRight size={18} color="#5A5A5A" />
+            </Pressable>
+          </View>
+
           <View style={{ height: 48 }} />
           <Copyright />
         </ScrollView>
@@ -570,5 +588,26 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     color: '#fff',
+  },
+  legalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  legalIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#78350F',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  legalRowText: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
 });
