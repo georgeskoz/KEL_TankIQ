@@ -138,8 +138,6 @@ export default function PrivacyPolicyScreen() {
           <BulletItem text="Export — request a copy of your data" />
           <BodyText style={{ marginTop: 10 }}>
             To delete your account, go to Settings → Account → Delete Account, or contact us at{' '}
-            <Text style={styles.amberText}>support@kelsmart.com</Text>
-            {' '}or{' '}
             <Text style={styles.amberText}>support@kel-electronics.com</Text>.
             All data will be permanently deleted within 30 days of your request.
           </BodyText>
@@ -186,8 +184,6 @@ export default function PrivacyPolicyScreen() {
           <BulletItem text="Right to Non-Discrimination — we will not discriminate against you for exercising your rights" />
           <BodyText style={{ marginTop: 10 }}>
             To exercise these rights, contact us at{' '}
-            <Text style={styles.amberText}>privacy@kelsmart.com</Text>
-            {' '}or{' '}
             <Text style={styles.amberText}>privacy@kel-electronics.com</Text>.
           </BodyText>
         </SectionCard>
@@ -205,8 +201,6 @@ export default function PrivacyPolicyScreen() {
           <BulletItem text="Right to Withdraw Consent — withdraw consent at any time" />
           <BodyText style={{ marginTop: 10 }}>
             To exercise these rights, contact us at{' '}
-            <Text style={styles.amberText}>privacy@kelsmart.com</Text>
-            {' '}or{' '}
             <Text style={styles.amberText}>privacy@kel-electronics.com</Text>.
           </BodyText>
         </SectionCard>
@@ -244,11 +238,11 @@ export default function PrivacyPolicyScreen() {
             <Text style={styles.contactCompany}>KEL Electronic Solution</Text>
             <View style={styles.contactRow}>
               <Text style={styles.contactLabel}>Privacy: </Text>
-              <Text style={styles.amberText}>privacy@kelsmart.com{'\n'}privacy@kel-electronics.com</Text>
+              <Text style={styles.amberText}>privacy@kel-electronics.com</Text>
             </View>
             <View style={styles.contactRow}>
               <Text style={styles.contactLabel}>Support: </Text>
-              <Text style={styles.amberText}>support@kelsmart.com{'\n'}support@kel-electronics.com</Text>
+              <Text style={styles.amberText}>support@kel-electronics.com</Text>
             </View>
             <Text style={styles.contactNote}>We aim to respond within 48 hours.</Text>
           </View>
