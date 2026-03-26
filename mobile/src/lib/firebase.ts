@@ -8,6 +8,8 @@ import {
   onAuthStateChanged,
   updateProfile,
   deleteUser as deleteFirebaseUser,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
   Auth,
 } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -250,12 +252,18 @@ export async function updateUserProfile(
   }
 }
 
-export async function deleteAccount(): Promise<void> {
+export async function deleteAccount(password?: string): Promise<void> {
   const firebaseAuth = getFirebaseAuth();
   const database = getFirebaseDB();
   if (!firebaseAuth) throw new Error('Firebase not configured');
   const currentUser = firebaseAuth.currentUser;
   if (!currentUser) throw new Error('No user logged in');
+
+  // Re-authenticate if password is provided (required after a long session)
+  if (password && currentUser.email) {
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, credential);
+  }
 
   // Delete user data from Realtime Database
   if (database) {

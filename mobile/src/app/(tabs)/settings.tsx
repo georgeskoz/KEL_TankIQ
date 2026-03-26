@@ -8,6 +8,7 @@ import {
   Pressable,
   Linking,
   Modal,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -92,6 +93,10 @@ export default function SettingsScreen() {
   const [units, setUnits] = useState<'%' | 'Liters' | 'Gallons'>('Liters');
   const [firebaseConnected, setFirebaseConnected] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showReauthModal, setShowReauthModal] = useState(false);
+  const [reAuthPassword, setReAuthPassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
   const configured = isFirebaseConfigured();
 
   useEffect(() => {
@@ -109,15 +114,35 @@ export default function SettingsScreen() {
     router.replace('/login' as any);
   }
 
-  async function handleDeleteAccount() {
+  async function handleDeleteAccount(password?: string) {
+    setIsDeleting(true);
+    setDeleteError('');
     try {
-      await deleteAccount();
+      await deleteAccount(password);
       logout();
       router.replace('/login' as any);
-    } catch (error) {
-      console.error('[DeleteAccount] Error:', error);
-      setShowDeleteModal(false);
+    } catch (error: any) {
+      setIsDeleting(false);
+      const code = error?.code ?? '';
+      if (code === 'auth/requires-recent-login') {
+        // Need re-authentication — close confirm modal, open re-auth modal
+        setShowDeleteModal(false);
+        setReAuthPassword('');
+        setShowReauthModal(true);
+      } else if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        setDeleteError('Incorrect password. Please try again.');
+      } else {
+        setDeleteError('Failed to delete account. Please try again.');
+      }
     }
+  }
+
+  async function handleReauthAndDelete() {
+    if (!reAuthPassword.trim()) {
+      setDeleteError('Please enter your password.');
+      return;
+    }
+    await handleDeleteAccount(reAuthPassword);
   }
 
   const displayName = user?.displayName ?? 'Guest';
@@ -383,10 +408,60 @@ export default function SettingsScreen() {
                 </Pressable>
                 <Pressable
                   testID="delete-confirm-button"
-                  onPress={handleDeleteAccount}
+                  onPress={() => handleDeleteAccount()}
                   style={({ pressed }) => [styles.modalDeleteBtn, pressed && { opacity: 0.8 }]}
                 >
                   <Text style={styles.modalDeleteText}>Delete Forever</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Re-authentication modal */}
+        <Modal
+          visible={showReauthModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => { setShowReauthModal(false); setDeleteError(''); }}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalIconWrap}>
+                <Trash2 size={28} color="#EF4444" strokeWidth={2} />
+              </View>
+              <Text style={styles.modalTitle}>Confirm Identity</Text>
+              <Text style={styles.modalBody}>
+                For security, please enter your password to permanently delete your account.
+              </Text>
+              <TextInput
+                testID="reauth-password-input"
+                style={styles.reAuthInput}
+                placeholder="Your password"
+                placeholderTextColor="#4B5563"
+                secureTextEntry
+                value={reAuthPassword}
+                onChangeText={(t) => { setReAuthPassword(t); setDeleteError(''); }}
+                autoCapitalize="none"
+              />
+              {deleteError ? (
+                <Text style={styles.reAuthError}>{deleteError}</Text>
+              ) : null}
+              <View style={styles.modalActions}>
+                <Pressable
+                  testID="reauth-cancel-button"
+                  onPress={() => { setShowReauthModal(false); setDeleteError(''); }}
+                  style={({ pressed }) => [styles.modalCancelBtn, pressed && { opacity: 0.8 }]}
+                >
+                  <Text style={styles.modalCancelText}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  testID="reauth-confirm-button"
+                  onPress={handleReauthAndDelete}
+                  disabled={isDeleting}
+                  style={({ pressed }) => [styles.modalDeleteBtn, (pressed || isDeleting) && { opacity: 0.7 }]}
+                >
+                  <Text style={styles.modalDeleteText}>{isDeleting ? 'Deleting...' : 'Delete Forever'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -722,5 +797,25 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
+  },
+  reAuthInput: {
+    width: '100%',
+    backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: '#5A5A5A',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  reAuthError: {
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#EF4444',
+    textAlign: 'center',
+    marginBottom: 12,
   },
 });
