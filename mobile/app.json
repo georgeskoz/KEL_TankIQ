@@ -3,14 +3,14 @@
     "name": "DB Picker",
     "slug": "kel-smart",
     "scheme": "vibecode",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.KELTankIQ.app",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "infoPlist": {}
     },
     "android": {
