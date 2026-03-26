@@ -339,17 +339,13 @@ export default function SettingsScreen() {
               icon={<Mail size={16} color="#F59E0B" />}
               label="Email Support"
               onPress={() => Linking.openURL('mailto:support@kel-es.com?subject=KEL Smart App Support')}
-            >
-              <ChevronRight size={16} color="#FFFFFF" />
-            </SettingRow>
+            />
             <View style={styles.divider} />
             <SettingRow
               icon={<Phone size={16} color="#F59E0B" />}
               label="Call Support"
               onPress={() => Linking.openURL('tel:+1234567890')}
-            >
-              <ChevronRight size={16} color="#FFFFFF" />
-            </SettingRow>
+            />
           </View>
 
           {/* Danger zone */}
