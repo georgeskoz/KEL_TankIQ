@@ -7,6 +7,7 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
+  deleteUser as deleteFirebaseUser,
   Auth,
 } from 'firebase/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -247,6 +248,27 @@ export async function updateUserProfile(
     console.warn('[Firebase] updateUserProfile failed:', e);
     throw e;
   }
+}
+
+export async function deleteAccount(): Promise<void> {
+  const firebaseAuth = getFirebaseAuth();
+  const database = getFirebaseDB();
+  if (!firebaseAuth) throw new Error('Firebase not configured');
+  const currentUser = firebaseAuth.currentUser;
+  if (!currentUser) throw new Error('No user logged in');
+
+  // Delete user data from Realtime Database
+  if (database) {
+    try {
+      const userRef = ref(database, `users/${currentUser.uid}`);
+      await remove(userRef);
+    } catch (e) {
+      console.warn('[Firebase] deleteAccount - failed to delete user data:', e);
+    }
+  }
+
+  // Delete the Firebase Auth account
+  await deleteFirebaseUser(currentUser);
 }
 
 // ─── Admin functions ──────────────────────────────────────────────────────────

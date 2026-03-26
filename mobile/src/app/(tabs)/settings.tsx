@@ -7,6 +7,7 @@ import {
   Switch,
   Pressable,
   Linking,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,9 +25,10 @@ import {
   HeadphonesIcon,
   Mail,
   Phone,
+  Trash2,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { isFirebaseConfigured, subscribeSensors, signOut } from '@/lib/firebase';
+import { isFirebaseConfigured, subscribeSensors, signOut, deleteAccount } from '@/lib/firebase';
 import { useAuthStore } from '@/lib/state/authStore';
 import { Copyright } from '@/components/Copyright';
 
@@ -89,6 +91,7 @@ export default function SettingsScreen() {
   const [updateInterval, setUpdateInterval] = useState<'5s' | '10s' | '30s' | '1m'>('10s');
   const [units, setUnits] = useState<'%' | 'Liters' | 'Gallons'>('Liters');
   const [firebaseConnected, setFirebaseConnected] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const configured = isFirebaseConfigured();
 
   useEffect(() => {
@@ -104,6 +107,17 @@ export default function SettingsScreen() {
     await signOut();
     logout();
     router.replace('/login' as any);
+  }
+
+  async function handleDeleteAccount() {
+    try {
+      await deleteAccount();
+      logout();
+      router.replace('/login' as any);
+    } catch (error) {
+      console.error('[DeleteAccount] Error:', error);
+      setShowDeleteModal(false);
+    }
   }
 
   const displayName = user?.displayName ?? 'Guest';
@@ -327,12 +341,57 @@ export default function SettingsScreen() {
                   <Text style={styles.logoutText}>Sign Out</Text>
                 </LinearGradient>
               </Pressable>
+              <Pressable
+                testID="delete-account-button"
+                onPress={() => setShowDeleteModal(true)}
+                style={({ pressed }) => [styles.deleteAccountBtn, pressed && { opacity: 0.85 }]}
+              >
+                <View style={styles.deleteAccountBtnInner}>
+                  <Trash2 size={16} color="#EF4444" strokeWidth={2.5} />
+                  <Text style={styles.deleteAccountText}>Delete Account</Text>
+                </View>
+              </Pressable>
             </>
           ) : null}
 
           <View style={{ height: 40 }} />
           <Copyright />
         </ScrollView>
+
+        <Modal
+          visible={showDeleteModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowDeleteModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalIconWrap}>
+                <Trash2 size={28} color="#EF4444" strokeWidth={2} />
+              </View>
+              <Text style={styles.modalTitle}>Delete Account?</Text>
+              <Text style={styles.modalBody}>
+                This will permanently delete your account and all your data. This action cannot be undone.
+              </Text>
+              <View style={styles.modalActions}>
+                <Pressable
+                  testID="delete-cancel-button"
+                  onPress={() => setShowDeleteModal(false)}
+                  style={({ pressed }) => [styles.modalCancelBtn, pressed && { opacity: 0.8 }]}
+                >
+                  <Text style={styles.modalCancelText}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  testID="delete-confirm-button"
+                  onPress={handleDeleteAccount}
+                  style={({ pressed }) => [styles.modalDeleteBtn, pressed && { opacity: 0.8 }]}
+                >
+                  <Text style={styles.modalDeleteText}>Delete Forever</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     </SafeAreaView>
   );
@@ -567,5 +626,101 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     color: '#fff',
     letterSpacing: 0.3,
+  },
+  deleteAccountBtn: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#EF444433',
+    backgroundColor: '#EF444411',
+  },
+  deleteAccountBtnInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    height: 48,
+  },
+  deleteAccountText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#EF4444',
+    letterSpacing: 0.3,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    backgroundColor: '#252525',
+    borderRadius: 20,
+    padding: 28,
+    width: '100%',
+    maxWidth: 340,
+    borderWidth: 1,
+    borderColor: '#5A5A5A',
+    alignItems: 'center',
+  },
+  modalIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#EF444422',
+    borderWidth: 1,
+    borderColor: '#EF444444',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  modalBody: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E0E0E0',
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 12,
+    width: '100%',
+  },
+  modalCancelBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 10,
+    backgroundColor: '#5A5A5A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+  },
+  modalDeleteBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 10,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalDeleteText: {
+    fontSize: 15,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
   },
 });
