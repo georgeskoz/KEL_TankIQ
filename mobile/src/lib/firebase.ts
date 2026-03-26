@@ -215,7 +215,7 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
       company: data.company,
       phone: data.phone,
       createdAt: data.createdAt,
-      subscription: data.subscription,
+      limits: data.limits,
     };
   } catch (e) {
     console.warn('[Firebase] getUserProfile failed:', e);
@@ -298,7 +298,7 @@ export async function getAllUsers(): Promise<UserProfile[]> {
       company: (data as any).company,
       phone: (data as any).phone,
       createdAt: (data as any).createdAt,
-      subscription: (data as any).subscription,
+      limits: (data as any).limits,
     } as UserProfile));
   } catch (e) {
     console.warn('[Firebase] getAllUsers failed:', e);

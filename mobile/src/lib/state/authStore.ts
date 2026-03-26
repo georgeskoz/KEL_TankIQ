@@ -9,7 +9,7 @@ export interface UserProfile {
   company?: string;
   phone?: string;
   createdAt?: number;
-  subscription?: { plan: string; tanksLimit: number };
+  limits?: { tanksLimit: number };
 }
 
 interface AuthState {
